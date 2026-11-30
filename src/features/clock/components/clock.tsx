@@ -51,7 +51,8 @@ const Clock = () => {
 					// stops it overflowing an ultrawide.
 					clockOnly
 						? "text-[min(16vw,12rem)] leading-[0.85]"
-						: "text-8xl leading-none lg:text-9xl",
+						: // Height-aware too, so a short window keeps the rest in view.
+							"text-[clamp(4rem,15vh,6rem)] leading-none lg:text-[clamp(4rem,15vh,8rem)]",
 				)}
 			>
 				<span className="text-white">{hours}</span>

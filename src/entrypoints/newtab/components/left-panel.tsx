@@ -42,7 +42,7 @@ const LeftPanel = ({ fullWidth = false }: { fullWidth?: boolean }) => {
 			 */}
 			<div className="content-scrim pointer-events-none absolute inset-0 z-0" />
 
-			<div className="relative z-10 flex h-full flex-col justify-center overflow-y-auto px-16 py-12">
+			<div className="relative z-10 flex h-full flex-col overflow-y-auto px-16 py-[clamp(1.5rem,5vh,3rem)]">
 				{/*
 				 * 72rem, double the old 36rem cap. The panel is user-resizable, so a
 				 * tight cap meant dragging the handle past it only widened the empty
@@ -51,7 +51,18 @@ const LeftPanel = ({ fullWidth = false }: { fullWidth?: boolean }) => {
 				 * With no right panel there is no gutter to balance against, so the cap
 				 * comes off entirely and the column takes the window.
 				 */}
-				<div className={cn("w-full shrink-0", !fullWidth && "max-w-[72rem]")}>
+				{/*
+				 * Centred with `my-auto`, not `justify-center` on the scroller: when
+				 * the content is taller than a short window, justify-center pushes
+				 * the overflow out past the top too, where it cannot be scrolled to,
+				 * and the clock disappears. Auto margins collapse to 0 instead.
+				 */}
+				<div
+					className={cn(
+						"my-auto w-full shrink-0",
+						!fullWidth && "max-w-[72rem]",
+					)}
+				>
 					{settings.showClock && (
 						<div className="rise">
 							<SectionBoundary label="Clock">
@@ -60,7 +71,7 @@ const LeftPanel = ({ fullWidth = false }: { fullWidth?: boolean }) => {
 						</div>
 					)}
 
-					<div className="rise-stagger mt-10 space-y-8">
+					<div className="rise-stagger mt-[clamp(1.25rem,4vh,2.5rem)] space-y-[clamp(1.25rem,3.5vh,2rem)]">
 						{settings.showSearch && (
 							<SectionBoundary label="Search">
 								<SearchBar />
