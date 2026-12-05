@@ -38,13 +38,13 @@ export function Weather({
 
 	return (
 		<>
-			<span className="size-1.5 rounded-[2px] bg-white/25" />
+			<span className="size-1.5 shrink-0 rounded-[2px] bg-white/25" />
 			{interactive ? (
 				<Popover>
 					{/* Negative margin keeps the text where it was; the padding is only the hover shape. */}
 					<PopoverTrigger
 						title="Next hours"
-						className="fade-in -mx-2.5 flex items-center gap-2 rounded-[0.75rem] px-2.5 py-0.5 transition-colors hover:bg-white/10 data-popup-open:bg-white/10"
+						className="fade-in -mx-2.5 flex shrink-0 items-center gap-2 rounded-[0.75rem] px-2.5 py-0.5 transition-colors hover:bg-white/10 data-popup-open:bg-white/10"
 					>
 						{summary}
 					</PopoverTrigger>
@@ -61,7 +61,9 @@ export function Weather({
 					</PopoverContent>
 				</Popover>
 			) : (
-				<span className="fade-in flex items-center gap-2">{summary}</span>
+				<span className="fade-in flex shrink-0 items-center gap-2">
+					{summary}
+				</span>
 			)}
 		</>
 	)

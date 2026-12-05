@@ -39,11 +39,13 @@ const Clock = () => {
 	const dateLine = (interactive: boolean) => (
 		<div
 			className={cn(
-				"on-wallpaper mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-2 text-xl font-semibold text-white",
+				"on-wallpaper mt-4 flex items-center gap-3.5 text-xl font-semibold text-white",
 				!interactive && "mt-8 justify-center",
 			)}
 		>
-			<p>
+			{/* One line: the date and weather keep their size, the next task
+			    gives way by shortening its name. */}
+			<p className="shrink-0 whitespace-nowrap">
 				{now.toLocaleDateString(undefined, {
 					weekday: "long",
 					month: "long",

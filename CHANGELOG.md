@@ -22,6 +22,8 @@
   scrolls all the way down.
 - Tasks could stop saving, with no message, once the list grew too big.
   Clearing old done tasks keeps it small.
+- On a narrow window, the date line stays on one line; a long next-task name
+  is shortened instead of wrapping and leaving a stray dot.
 
 ## 0.4.0 — 2026-11-26
 

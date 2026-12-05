@@ -34,7 +34,7 @@ export function NextTask() {
 
 	return (
 		<>
-			<span className="size-1.5 rounded-[2px] bg-white/25" />
+			<span className="size-1.5 shrink-0 rounded-[2px] bg-white/25" />
 			<span
 				// Keyed so the next task pops in instead of swapping text in place.
 				key={task.id}
@@ -60,7 +60,7 @@ export function NextTask() {
 				</Checkbox.Root>
 				<span
 					className={cn(
-						"max-w-[16rem] truncate text-fg transition-colors duration-200",
+						"min-w-0 max-w-[16rem] truncate text-fg transition-colors duration-200",
 						done && "text-muted line-through",
 					)}
 					title={task.title}
