@@ -1,5 +1,6 @@
 import { useBackground, useSeed } from "@/features/backgrounds"
 import { useNewtabSettings } from "@/features/settings"
+import { TasksProvider } from "@/features/tasks"
 import { useIsMobile } from "@/shared/hooks/use-is-mobile"
 import { cssUrl } from "@/shared/lib/utils"
 import { defineStorageItem, useStorageItem } from "@/shared/storage"
@@ -26,7 +27,14 @@ const mainLayout = defineStorageItem<number | undefined, unknown>(
 	},
 )
 
-const App = () => {
+/** Tasks are read on both sides now: the list on the right, the next one under the clock. */
+const App = () => (
+	<TasksProvider>
+		<Layout />
+	</TasksProvider>
+)
+
+const Layout = () => {
 	const { active: bg } = useBackground()
 	const { settings } = useNewtabSettings()
 	const isMobile = useIsMobile()

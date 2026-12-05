@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { describeWeather, pickCurrent } from "./lib"
+import { describeWeather, pickCurrent, upcoming } from "./lib"
 
 describe("describeWeather", () => {
 	test("maps WMO codes to labels", () => {
@@ -33,5 +33,19 @@ describe("pickCurrent", () => {
 
 	test("null before the first entry", () => {
 		expect(pickCurrent(hours, 999 * 1000)).toBeNull()
+	})
+})
+
+describe("upcoming", () => {
+	const hours = [0, 1, 2, 3, 4].map((h) => ({ t: h * 3600 }))
+
+	test("starts at the current hour", () => {
+		const out = upcoming(hours, 1.5 * 3600 * 1000, 3)
+		expect(out.map((h) => h.t / 3600)).toEqual([1, 2, 3])
+	})
+
+	test("is shorter near the end of the data, empty before it", () => {
+		expect(upcoming(hours, 4.2 * 3600 * 1000, 6)).toHaveLength(1)
+		expect(upcoming(hours, -1, 6)).toEqual([])
 	})
 })

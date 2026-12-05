@@ -40,3 +40,15 @@ export function pickCurrent<T extends { t: number }>(
 	for (const item of items) if (item.t * 1000 <= now) hit = item
 	return hit
 }
+
+/** The current hour and the `count - 1` after it, for the forecast strip. */
+export function upcoming<T extends { t: number }>(
+	items: T[],
+	now: number,
+	count: number,
+): T[] {
+	const current = pickCurrent(items, now)
+	if (!current) return []
+	const start = items.indexOf(current)
+	return items.slice(start, start + count)
+}

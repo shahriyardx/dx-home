@@ -1,4 +1,5 @@
 import { useNewtabSettings } from "@/features/settings"
+import { NextTask } from "@/features/tasks"
 import { Weather } from "@/features/weather"
 import { cn } from "@/shared/lib/utils"
 import { useState, useEffect } from "react"
@@ -32,62 +33,77 @@ const Clock = () => {
 		</span>
 	)
 
-	return (
-		<button
-			type="button"
-			onClick={() => setClockOnly((v) => !v)}
-			title={clockOnly ? "Exit focus" : "Focus the clock"}
+	// Outside the focus button when it has things to click (the weather
+	// forecast, the next task): a button cannot hold other buttons. In focus
+	// mode it is plain text inside the overlay, which is all one exit button.
+	const dateLine = (interactive: boolean) => (
+		<div
 			className={cn(
-				"block w-fit select-none text-left",
-				clockOnly &&
-					"fade-in fixed inset-0 z-50 flex w-full flex-col items-center justify-center bg-black/30 backdrop-blur-3xl",
+				"on-wallpaper mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-2 text-xl font-semibold text-white",
+				!interactive && "mt-8 justify-center",
 			)}
 		>
-			{/* tabular-nums so the width does not jitter as the minute ticks over. */}
-			<h1
-				className={cn(
-					"on-wallpaper flex items-baseline font-semibold tracking-tight tabular-nums",
-					// Focus mode has the whole window; vw drives it, the rem cap only
-					// stops it overflowing an ultrawide.
-					clockOnly
-						? "text-[min(16vw,12rem)] leading-[0.85]"
-						: // Height-aware too, so a short window keeps the rest in view.
-							"text-[clamp(4rem,15vh,6rem)] leading-none lg:text-[clamp(4rem,15vh,8rem)]",
-				)}
-			>
-				<span className="text-white">{hours}</span>
-				{colon}
-				{/* Minutes take the wallpaper's accent: the clock belongs to the theme. */}
-				<span className="text-primary">{mm}</span>
-				{clockOnly ? (
-					<>
-						{colon}
-						<span className="text-white/85">{ss}</span>
-					</>
-				) : settings.clock24h ? null : (
-					// Full size so the line reads as one block; dimmed so the time still
-					// leads. Below the white/70 wallpaper floor on purpose: at this size it
-					// stays readable, and the hours and minutes carry the information.
-					<span className="ms-[0.15em] text-white/40">{ampm}</span>
-				)}
-			</h1>
+			<p>
+				{now.toLocaleDateString(undefined, {
+					weekday: "long",
+					month: "long",
+					day: "numeric",
+				})}
+			</p>
+			<Weather
+				fahrenheit={settings.fahrenheit}
+				hour24={settings.clock24h}
+				interactive={interactive}
+			/>
+			{interactive && <NextTask />}
+		</div>
+	)
 
-			<div
+	return (
+		<>
+			<button
+				type="button"
+				onClick={() => setClockOnly((v) => !v)}
+				title={clockOnly ? "Exit focus" : "Focus the clock"}
 				className={cn(
-					"on-wallpaper mt-4 flex items-center gap-3.5 text-xl font-semibold text-white",
-					clockOnly && "mt-8 justify-center",
+					"block w-fit select-none text-left",
+					clockOnly &&
+						"fade-in fixed inset-0 z-50 flex w-full flex-col items-center justify-center bg-black/30 backdrop-blur-3xl",
 				)}
 			>
-				<p>
-					{now.toLocaleDateString(undefined, {
-						weekday: "long",
-						month: "long",
-						day: "numeric",
-					})}
-				</p>
-				<Weather fahrenheit={settings.fahrenheit} />
-			</div>
-		</button>
+				{/* tabular-nums so the width does not jitter as the minute ticks over. */}
+				<h1
+					className={cn(
+						"on-wallpaper flex items-baseline font-semibold tracking-tight tabular-nums",
+						// Focus mode has the whole window; vw drives it, the rem cap only
+						// stops it overflowing an ultrawide.
+						clockOnly
+							? "text-[min(16vw,12rem)] leading-[0.85]"
+							: // Height-aware too, so a short window keeps the rest in view.
+								"text-[clamp(4rem,15vh,6rem)] leading-none lg:text-[clamp(4rem,15vh,8rem)]",
+					)}
+				>
+					<span className="text-white">{hours}</span>
+					{colon}
+					{/* Minutes take the wallpaper's accent: the clock belongs to the theme. */}
+					<span className="text-primary">{mm}</span>
+					{clockOnly ? (
+						<>
+							{colon}
+							<span className="text-white/85">{ss}</span>
+						</>
+					) : settings.clock24h ? null : (
+						// Full size so the line reads as one block; dimmed so the time still
+						// leads. Below the white/70 wallpaper floor on purpose: at this size it
+						// stays readable, and the hours and minutes carry the information.
+						<span className="ms-[0.15em] text-white/40">{ampm}</span>
+					)}
+				</h1>
+
+				{clockOnly && dateLine(false)}
+			</button>
+			{!clockOnly && dateLine(true)}
+		</>
 	)
 }
 

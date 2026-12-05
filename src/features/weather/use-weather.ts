@@ -7,7 +7,7 @@ import {
 	today,
 	weather,
 } from "./weather"
-import { pickCurrent } from "./lib"
+import { upcoming } from "./lib"
 
 /**
  * Keeps the saved place and forecast fresh, at most one call of each per day:
@@ -70,5 +70,7 @@ export function useWeather() {
 	}, [loaded, off, place, forecast])
 
 	if (off || !place || !forecast) return null
-	return pickCurrent(forecast.hours, Date.now())
+	// The current hour first, then the next five for the forecast strip.
+	const hours = upcoming(forecast.hours, Date.now(), 6)
+	return hours.length ? hours : null
 }
