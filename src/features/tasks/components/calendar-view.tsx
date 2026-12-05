@@ -5,9 +5,11 @@ import type { RightPanelSection } from "@/entrypoints/newtab/right-panel-context
 import { addDays, sameDay } from "@/features/tasks/lib/deadline"
 import { dateKey, monthGrid } from "@/features/tasks/lib/view"
 import { type Task, useTasksContext } from "@/features/tasks/tasks-context"
+import { useShortcut } from "@/shared/hooks/use-shortcut"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { useNow } from "@/features/tasks/use-now"
+import { requestCompose } from "./quick-add"
 import SingleTask from "./single-task"
 
 type Props = {
@@ -26,6 +28,11 @@ const CalendarView = ({ onNavigate }: Props) => {
 	const now = useNow()
 	const [month, setMonth] = useState(() => firstOfMonth(new Date()))
 	const [selected, setSelected] = useState<Date>()
+	// "n" means new task: go to the list, which opens the add box on arrival.
+	useShortcut("n", () => {
+		requestCompose()
+		onNavigate("tasks")
+	})
 
 	// Open tasks by local day. Done ones do not make a day look busy.
 	const byDay = useMemo(() => {

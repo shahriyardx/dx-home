@@ -2,13 +2,16 @@ import { Search, Check } from "lucide-react"
 import { Input } from "@base-ui/react/input"
 import { openExternal } from "@/shared/lib/utils"
 import { resolveAction, type SearchAction } from "@/features/search/lib/actions"
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
+import { useShortcut } from "@/shared/hooks/use-shortcut"
 
 const SearchBar = () => {
 	const [value, setValue] = useState("")
 	const [copied, setCopied] = useState(false)
 
 	const action = useMemo(() => resolveAction(value), [value])
+	const inputRef = useRef<HTMLInputElement>(null)
+	useShortcut("/", () => inputRef.current?.focus())
 
 	const run = async (current: SearchAction | null) => {
 		if (!current) return
@@ -35,7 +38,11 @@ const SearchBar = () => {
 
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 		if (e.key === "Enter") run(action)
-		if (e.key === "Escape") setValue("")
+		if (e.key === "Escape") {
+			// Second Esc on an empty field gives the page its keys back.
+			if (!value) e.currentTarget.blur()
+			setValue("")
+		}
 	}
 
 	return (
@@ -43,6 +50,7 @@ const SearchBar = () => {
 			<Search className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted" />
 			{/* Half-height radius, not rounded-full, so it can tighten on focus. */}
 			<Input
+				ref={inputRef}
 				placeholder="Search, calculate, or enter address"
 				className="h-14 w-full rounded-surface bg-surface pr-5 pl-14 text-[15px] text-fg outline-none transition-[background-color,border-radius] placeholder:text-muted hover:bg-surface-hover focus:rounded-[1.25rem] focus:bg-surface-hover"
 				value={value}

@@ -7,12 +7,19 @@ import {
 	useState,
 } from "react"
 import { useTasksContext } from "@/features/tasks/tasks-context"
+import { useShortcut } from "@/shared/hooks/use-shortcut"
 import { cn } from "@/shared/lib/utils"
 import { DateChip, TimeChip } from "./deadline-picker"
 
 /** The date popover renders in a portal; clicks and keys inside it are ours. */
 const inPopover = (target: EventTarget | null) =>
 	target instanceof Element && !!target.closest('[role="dialog"]')
+
+/** Set by another view before it switches here, so the box opens on arrival. */
+let composeOnMount = false
+export const requestCompose = () => {
+	composeOnMount = true
+}
 
 /**
  * A one-line "Add a task" field that grows in place into name, note, and
@@ -31,6 +38,18 @@ export function QuickAdd() {
 	const titleRef = useRef<HTMLInputElement>(null)
 
 	const empty = !title.trim() && !note.trim() && !deadline
+
+	const compose = () => {
+		setOpen(true)
+		titleRef.current?.focus()
+	}
+	useShortcut("n", compose)
+	// biome-ignore lint/correctness/useExhaustiveDependencies: mount only.
+	useEffect(() => {
+		if (!composeOnMount) return
+		composeOnMount = false
+		compose()
+	}, [])
 
 	const close = () => {
 		setTitle("")
