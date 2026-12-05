@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.4.1 — 2026-12-06
+
+### New
+
+- **Forecast**: click the weather to see the next 6 hours.
+- **Next task** on the date line: the task due soonest, with a tick box to
+  finish it right there.
+- **Keyboard shortcuts**: `/` jumps to search, `n` adds a task. Click the
+  page once first; a new tab starts with the cursor in the address bar.
+- **Reorder bookmarks** by dragging one onto another.
+
+### Changed
+
+- Done tasks are cleared 7 days after you tick them.
+- The dots on the date line are dimmer, so they no longer draw the eye.
+
+### Fixed
+
+- On a short window, the clock is no longer cut off at the top, and the page
+  scrolls all the way down.
+- Tasks could stop saving, with no message, once the list grew too big.
+  Clearing old done tasks keeps it small.
+
 ## 0.4.0 — 2026-11-26
 
 A full redesign since 0.0.6.
