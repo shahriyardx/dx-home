@@ -1,6 +1,14 @@
-import { createContext, useContext, useCallback, type ReactNode } from "react"
+import {
+	createContext,
+	useCallback,
+	useContext,
+	useEffect,
+	useRef,
+	type ReactNode,
+} from "react"
 import { createId } from "@paralleldrive/cuid2"
 import { defineStorageItem, useStorageItem } from "@/shared/storage"
+import { pruneDone } from "@/features/tasks/lib/prune"
 import type { TaskType } from "@/features/tasks/schema"
 
 export interface Task {
@@ -8,6 +16,8 @@ export interface Task {
 	title: string
 	description?: string
 	done: boolean
+	/** When it was ticked; done tasks are cleared 7 days after this. */
+	doneAt?: Date
 	deadline?: Date
 	createdAt: Date
 }
@@ -18,6 +28,7 @@ interface StoredTask {
 	title: string
 	description?: string
 	done: boolean
+	doneAt?: string
 	deadline?: string
 	createdAt: string
 }
@@ -30,12 +41,14 @@ export const tasksItem = defineStorageItem<Task[], StoredTask[]>(
 		serialize: (tasks) =>
 			tasks.map((task) => ({
 				...task,
+				doneAt: task.doneAt?.toISOString(),
 				deadline: task.deadline?.toISOString(),
 				createdAt: task.createdAt.toISOString(),
 			})),
 		deserialize: (raw) =>
 			raw.map((task) => ({
 				...task,
+				doneAt: task.doneAt ? new Date(task.doneAt) : undefined,
 				deadline: task.deadline ? new Date(task.deadline) : undefined,
 				createdAt: new Date(task.createdAt),
 			})),
@@ -63,7 +76,7 @@ function sortTasks(tasks: Task[]): Task[] {
 }
 
 export function TasksProvider({ children }: { children: ReactNode }) {
-	const { value: stored, setValue } = useStorageItem(tasksItem)
+	const { value: stored, setValue, loaded } = useStorageItem(tasksItem)
 	const tasks = sortTasks(stored)
 
 	// storage.sync caps a single item at QUOTA_BYTES_PER_ITEM (8KB). Surfacing
@@ -83,6 +96,16 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 		},
 		[setValue],
 	)
+
+	// Done tasks are cleared a week after they were ticked, so the 8KB item
+	// never fills up with old ones. Runs once per page, after the first read.
+	const pruned = useRef(false)
+	useEffect(() => {
+		if (!loaded || pruned.current) return
+		pruned.current = true
+		const next = pruneDone(stored, new Date())
+		if (next !== stored) void write(next)
+	}, [loaded, stored, write])
 
 	const addTask = useCallback(
 		async (values: TaskType) => {
@@ -130,7 +153,13 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 		async (id: string) => {
 			await write(
 				stored.map((task) =>
-					task.id === id ? { ...task, done: !task.done } : task,
+					task.id === id
+						? {
+								...task,
+								done: !task.done,
+								doneAt: task.done ? undefined : new Date(),
+							}
+						: task,
 				),
 			)
 		},

@@ -1,6 +1,8 @@
 import { db } from "@/shared/storage/db"
 import { defineStorageItem } from "@/shared/storage"
 import { tasksItem, type Task } from "@/features/tasks/tasks-context"
+import { pruneDone } from "@/features/tasks/lib/prune"
+import { nextOrder } from "@/features/bookmarks/order"
 import { customBackground } from "@/features/backgrounds/use-background"
 import { defineBackground } from "wxt/utils/define-background"
 import { createId } from "@paralleldrive/cuid2"
@@ -123,7 +125,7 @@ export default defineBackground(() => {
 			// this the set() rejects inside the listener and the task vanishes with
 			// no error surfaced anywhere.
 			try {
-				const existing = await tasksItem.get()
+				const existing = pruneDone(await tasksItem.get(), new Date())
 				await tasksItem.set([...existing, task])
 			} catch (err) {
 				console.error(
@@ -139,7 +141,11 @@ export default defineBackground(() => {
 				currentWindow: true,
 			})
 			if (tab?.title && tab.url) {
-				await db.bookmarks.add({ label: tab.title, url: tab.url })
+				await db.bookmarks.add({
+					label: tab.title,
+					url: tab.url,
+					order: nextOrder(await db.bookmarks.toArray()),
+				})
 			}
 		}
 	})

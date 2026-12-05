@@ -5,6 +5,8 @@ interface Bookmark {
 	id: number
 	label: string
 	url: string
+	/** Position set by drag-and-drop. Not indexed, so no schema bump; older rows fall back to id. */
+	order?: number
 }
 
 export interface ClosedTab {

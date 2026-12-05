@@ -120,6 +120,9 @@ const TaskListView = ({ onNavigate }: Props) => {
 							{groups.done.map((task) => (
 								<SingleTask key={task.id} task={task} now={now} />
 							))}
+							<p className="ps-1.5 pt-1 text-xs text-muted">
+								Cleared after 7 days
+							</p>
 						</div>
 					</div>
 				</div>
