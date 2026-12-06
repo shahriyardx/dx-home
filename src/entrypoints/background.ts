@@ -16,6 +16,9 @@ export type Tab = {
 
 type CachedTab = { title: string; url: string; icon: string }
 
+/** Firefox's sidebar, which @types/chrome does not describe. */
+type FirefoxBrowser = { sidebarAction?: { open: () => Promise<void> } }
+
 // The service worker is torn down after ~30s idle, so tab state has to live in
 // storage.session rather than a module-scoped object — otherwise onRemoved wakes
 // a fresh worker with an empty cache and records nothing.
@@ -47,38 +50,74 @@ export default defineBackground(() => {
 			await tabCache.set(cache)
 		})
 
-	// Open sidepanel on action icon click
-	chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
+	// Open sidepanel on action icon click. Chrome only: Firefox has no
+	// sidePanel (its sidebar opens from the toolbar on its own), and an
+	// unguarded call would throw here and skip every menu set up below.
+	chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true })
 
-	// Context menu for saving to reading list
-	chrome.contextMenus.create({
-		id: "save-reading-list",
-		title: "Save to Reading List",
-		contexts: ["page", "link"],
+	// This runs on every worker start, not only on install, and menu items
+	// outlive the worker: creating them again would fail with "duplicate id"
+	// and keep the old definitions. Clear first, then create.
+	chrome.contextMenus.removeAll(() => {
+		// Right-click anywhere on our own page: not everyone knows the toolbar
+		// icon opens the side panel. Limited to this extension's pages, where the
+		// web-page items below mean nothing.
+		// The web-page items are limited to web pages in turn. With two or more
+		// items showing, Chrome folds them all into a "DxHome" submenu, and this
+		// one would be hidden inside it.
+		const webPages = ["http://*/*", "https://*/*", "file:///*"]
+		chrome.contextMenus.create({
+			id: "open-side-panel",
+			title: "Open side panel",
+			contexts: ["all"],
+			documentUrlPatterns: [chrome.runtime.getURL("/*")],
+		})
+
+		// Context menu for saving to reading list
+		chrome.contextMenus.create({
+			id: "save-reading-list",
+			title: "Save to Reading List",
+			contexts: ["page", "link"],
+			documentUrlPatterns: webPages,
+		})
+
+		// Context menu for setting image as background
+		chrome.contextMenus.create({
+			id: "set-background",
+			title: "Set Image as Background",
+			contexts: ["image"],
+			documentUrlPatterns: webPages,
+		})
+
+		// Context menu for adding to tasks
+		chrome.contextMenus.create({
+			id: "add-task",
+			title: "Add to Tasks",
+			contexts: ["page", "selection", "link"],
+			documentUrlPatterns: webPages,
+		})
+
+		// Context menu for bookmarking page
+		chrome.contextMenus.create({
+			id: "bookmark-page",
+			title: "Bookmark This Page",
+			contexts: ["page"],
+			documentUrlPatterns: webPages,
+		})
 	})
 
-	// Context menu for setting image as background
-	chrome.contextMenus.create({
-		id: "set-background",
-		title: "Set Image as Background",
-		contexts: ["image"],
-	})
-
-	// Context menu for adding to tasks
-	chrome.contextMenus.create({
-		id: "add-task",
-		title: "Add to Tasks",
-		contexts: ["page", "selection", "link"],
-	})
-
-	// Context menu for bookmarking page
-	chrome.contextMenus.create({
-		id: "bookmark-page",
-		title: "Bookmark This Page",
-		contexts: ["page"],
-	})
-
-	chrome.contextMenus.onClicked.addListener(async (info) => {
+	chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+		if (info.menuItemId === "open-side-panel") {
+			// No await before this: sidePanel.open only works while the click
+			// still counts as the user's action.
+			if (chrome.sidePanel && tab?.windowId !== undefined)
+				void chrome.sidePanel.open({ windowId: tab.windowId })
+			else
+				void (
+					globalThis as { browser?: FirefoxBrowser }
+				).browser?.sidebarAction?.open()
+			return
+		}
 		if (info.menuItemId === "save-reading-list") {
 			const url = info.linkUrl || info.pageUrl
 			// linkUrl is the raw href of whatever was right-clicked, so a page can
