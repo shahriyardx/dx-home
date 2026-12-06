@@ -1,7 +1,7 @@
 import { BookmarkPlus, Image, Settings } from "lucide-react"
 import { useState } from "react"
 import { BackgroundGrid, useSeed } from "@/features/backgrounds"
-import { ReadingListView, SaveCurrentPageButton } from "@/features/reading-list"
+import { ReadingListView } from "@/features/reading-list"
 import { SettingsView } from "@/features/settings"
 import { SegmentedTabs } from "@/shared/ui/tabs"
 
@@ -27,12 +27,7 @@ const App = () => {
 			/>
 			<div key={tab} className="fade-in">
 				{tab === "backgrounds" && <BackgroundGrid />}
-				{tab === "saved" && (
-					<>
-						<SaveCurrentPageButton />
-						<ReadingListView />
-					</>
-				)}
+				{tab === "saved" && <ReadingListView />}
 				{tab === "settings" && <SettingsView />}
 			</div>
 		</div>
