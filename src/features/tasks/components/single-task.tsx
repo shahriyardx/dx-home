@@ -80,7 +80,10 @@ const SingleTask = ({ task, now }: Props) => {
 	return (
 		<div className={cn("collapsible", !leaving && "expanded")}>
 			<div className="min-h-0 overflow-hidden">
-				<div className="group pop-in flex items-center gap-3 rounded-[1.25rem] bg-field px-3.5 py-3 transition-colors hover:bg-field-hover">
+				<div
+					data-task-id={task.id}
+					className="group pop-in flex items-center gap-3 rounded-[1.25rem] bg-field px-3.5 py-3 transition-colors hover:bg-field-hover"
+				>
 					<Checkbox.Root
 						checked={done}
 						onCheckedChange={tick}

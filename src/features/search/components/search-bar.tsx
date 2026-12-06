@@ -2,8 +2,9 @@ import { Search, Check } from "lucide-react"
 import { Input } from "@base-ui/react/input"
 import { openExternal } from "@/shared/lib/utils"
 import { resolveAction, type SearchAction } from "@/features/search/lib/actions"
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useShortcut } from "@/shared/hooks/use-shortcut"
+import { LocalResults, openResult, useLocalResults } from "./local-results"
 
 const SearchBar = () => {
 	const [value, setValue] = useState("")
@@ -12,6 +13,25 @@ const SearchBar = () => {
 	const action = useMemo(() => resolveAction(value), [value])
 	const inputRef = useRef<HTMLInputElement>(null)
 	useShortcut("/", () => inputRef.current?.focus())
+
+	// Your own bookmarks, tasks and reading list, under a plain search only:
+	// an address, a sum or a !shortcut already says what Enter will do.
+	const [focused, setFocused] = useState(false)
+	const query = action?.kind === "search" ? action.text : ""
+	const results = useLocalResults(query)
+	const showLocal = focused && results.length > 0
+	// The web search row (index results.length) is picked until the arrows move.
+	const [selected, setSelected] = useState(0)
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reset on every new query.
+	useEffect(() => setSelected(results.length), [query, results.length])
+
+	const pick = (index: number) => {
+		const result = results[index]
+		if (!result) return run(action)
+		openResult(result)
+		setValue("")
+		inputRef.current?.blur()
+	}
 
 	const run = async (current: SearchAction | null) => {
 		if (!current) return
@@ -37,7 +57,16 @@ const SearchBar = () => {
 	}
 
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-		if (e.key === "Enter") run(action)
+		if (showLocal && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+			e.preventDefault()
+			const count = results.length + 1
+			setSelected((i) => (i + (e.key === "ArrowDown" ? 1 : count - 1)) % count)
+			return
+		}
+		if (e.key === "Enter") {
+			if (showLocal) pick(selected)
+			else run(action)
+		}
 		if (e.key === "Escape") {
 			// Second Esc on an empty field gives the page its keys back.
 			if (!value) e.currentTarget.blur()
@@ -56,6 +85,10 @@ const SearchBar = () => {
 				value={value}
 				onValueChange={setValue}
 				onKeyDown={handleKeyDown}
+				onFocus={() => setFocused(true)}
+				onBlur={() => setFocused(false)}
+				role="combobox"
+				aria-expanded={showLocal}
 				spellCheck={false}
 				autoComplete="off"
 			/>
@@ -91,7 +124,17 @@ const SearchBar = () => {
 				</div>
 			)}
 
-			{(action?.kind === "open" || action?.kind === "search") && (
+			{showLocal && (
+				<LocalResults
+					query={query}
+					results={results}
+					selected={selected}
+					onHover={setSelected}
+					onPick={pick}
+				/>
+			)}
+
+			{(action?.kind === "open" || action?.kind === "search") && !showLocal && (
 				<p className="on-wallpaper absolute top-full left-5 mt-2 max-w-full truncate text-xs font-medium text-white">
 					{action.hint}
 				</p>
