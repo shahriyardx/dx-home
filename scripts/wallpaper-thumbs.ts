@@ -1,33 +1,24 @@
+import { mkdirSync, readdirSync } from "node:fs"
+import { extname, join, parse } from "node:path"
 import sharp from "sharp"
-import { readdirSync, copyFileSync } from "fs"
-import { join, extname } from "path"
 
-const srcDir = join(import.meta.dirname, "../backgrounds-raw")
-const outDir = join(import.meta.dirname, "../public/backgrounds")
-const files = readdirSync(srcDir)
+/**
+ * wallpapers/<id>.(png|jpg) → wallpapers/thumbs/<id>.jpg, for the side panel
+ * tiles, so showing the collection never downloads every full photo.
+ * wallpapers/ is not bundled: jsDelivr serves it from GitHub (see
+ * features/backgrounds/collection.ts). Run after adding a photo, then add it
+ * to COLLECTION. Never rename or delete a published file: installed versions
+ * still point at it.
+ */
+const dir = join(import.meta.dirname, "../wallpapers")
+mkdirSync(join(dir, "thumbs"), { recursive: true })
 
-for (const file of files) {
-	const input = join(srcDir, file)
-	const output = join(outDir, file)
-
-	if (file === "peaks.png") {
-		copyFileSync(input, output)
-		console.log(`  copied: ${file}`)
-		continue
-	}
-	const ext = extname(file).toLowerCase()
-	if (![".png", ".jpg", ".jpeg"].includes(ext)) continue
-
-	let img = sharp(input)
-
-	if (ext === ".png") {
-		img = img.png({ compressionLevel: 9, quality: 85 })
-	} else {
-		img = img.jpeg({ quality: 80, mozjpeg: true })
-	}
-
-	await img.toFile(output)
-	console.log(`  compressed: ${file}`)
+for (const file of readdirSync(dir)) {
+	if (![".png", ".jpg", ".jpeg"].includes(extname(file).toLowerCase())) continue
+	const { name } = parse(file)
+	await sharp(join(dir, file))
+		.resize({ width: 800 })
+		.jpeg({ quality: 72, mozjpeg: true })
+		.toFile(join(dir, "thumbs", `${name}.jpg`))
+	console.log(`  ${name}`)
 }
-
-console.log("done")

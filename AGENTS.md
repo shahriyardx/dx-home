@@ -25,7 +25,7 @@ src/
 │   │   └── right-panel-context.tsx
 │   └── sidepanel/                  # app.tsx, main.tsx, index.html
 ├── features/
-│   ├── backgrounds/                # use-background, use-seed (theme colour), PRESETS
+│   ├── backgrounds/                # collection (CDN list), image-cache, use-background, use-seed
 │   ├── bookmarks/                  # use-bookmarks, schema, components/
 │   ├── clock/
 │   ├── dev-servers/                # probe, ports, use-dev-servers
@@ -61,7 +61,7 @@ await item.get() / item.set(v) / item.watch(cb)            // anywhere else
 
 | Area | Lifetime | Holds |
 | --- | --- | --- |
-| `local` | this profile | `dx-newtab-settings`, `dx-background`, `dx-background-custom`, `dx-main-layout`, `dx-right-panel-section`, `dx-weather` |
+| `local` | this profile | `dx-newtab-settings`, `dx-background` (`daily` or a collection id), `dx-background-custom`, `dx-seed-sampled`, `dx-main-layout`, `dx-right-panel-section`, `dx-weather` |
 | `sync` | across devices, **8KB per item** | `dx-tasks` |
 | `session` | until the worker dies | `dx-open-tabs` |
 | Dexie | this profile, unbounded | `bookmarks`, `folders`, `recenttabs`, `readinglist` |
@@ -117,6 +117,19 @@ in this category.
    Each is called at most once a day; the page picks the current hour from
    the cached hourly forecast. ipapi.co was tried and returns a Cloudflare
    challenge instead of JSON.
+10. **Wallpapers are not bundled.** The photos sit in `wallpapers/` as they
+    are; `bun run wallpapers` makes `wallpapers/thumbs/<id>.jpg` for the side
+    panel tiles. jsDelivr serves that folder from GitHub `main` (CORS `*`, no
+    host permission). Only the list in `features/backgrounds/collection.ts` ships.
+    A new photo works only after it is pushed. Never rename or delete a
+    published file: installed versions still point at it. Picked photos are
+    kept in the Cache API (`dx-wallpapers`), not the HTTP cache, and the new
+    tab prunes all but the current one and tomorrow's daily photo.
+11. **Wallpaper of the day is Picsum**, random Unsplash photos, CORS `*`, no
+    key: `picsum.photos/seed/dx-<local date>/2560/1440`. Same seed, same photo
+    at any size. The photographer comes from the `Picsum-Id` header plus
+    `/id/<id>/info`. It has no precomputed seed, so `use-seed.ts` samples it
+    once and remembers the result in `dx-seed-sampled`.
 
 ---
 

@@ -1,7 +1,4 @@
 export { BackgroundGrid } from "./components/background-grid"
-export {
-	useBackground,
-	PRESETS,
-	type BackgroundPreset,
-} from "./use-background"
+export { useBackground } from "./use-background"
+export { useBackgroundImage } from "./use-background-image"
 export { useSeed } from "./use-seed"

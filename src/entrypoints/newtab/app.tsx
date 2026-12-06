@@ -1,4 +1,8 @@
-import { useBackground, useSeed } from "@/features/backgrounds"
+import {
+	useBackground,
+	useBackgroundImage,
+	useSeed,
+} from "@/features/backgrounds"
 import { useNewtabSettings } from "@/features/settings"
 import { TasksProvider } from "@/features/tasks"
 import { useIsMobile } from "@/shared/hooks/use-is-mobile"
@@ -46,23 +50,20 @@ const Layout = () => {
 	} = useStorageItem(mainLayout)
 	const rightWidth = useRef(savedWidth)
 
-	const bgStyle =
-		bg.type === "image"
-			? {
-					backgroundImage: cssUrl(bg.value),
-					backgroundSize: "cover" as const,
-					backgroundPosition: "center" as const,
-				}
-			: {
-					background: bg.value,
-					backgroundSize: "cover" as const,
-					backgroundPosition: "center" as const,
-				}
+	const image = useBackgroundImage()
+	const bgStyle = image ? { backgroundImage: cssUrl(image) } : undefined
+	// Some photo licences ask for a credit; it sits quietly in the corner.
+	const credit = bg.credit && (
+		<p className="on-wallpaper pointer-events-none fixed bottom-3 left-4 text-[11px] font-medium text-white/70">
+			{bg.name} · {bg.credit}
+		</p>
+	)
 
 	if (isMobile) {
 		return (
 			<div className="min-h-screen bg-cover bg-center" style={bgStyle}>
 				<LeftPanel fullWidth />
+				{credit}
 			</div>
 		)
 	}
@@ -103,6 +104,7 @@ const Layout = () => {
 					)}
 				</ResizablePanelGroup>
 			)}
+			{credit}
 		</div>
 	)
 }

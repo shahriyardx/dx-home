@@ -1,80 +1,29 @@
 import { defineStorageItem, useStorageItem } from "@/shared/storage"
 import { isSafeImageUrl } from "@/shared/lib/utils"
+import { COLLECTION, dailyPhotoUrl, fullUrl } from "./collection"
 import type { Seed } from "./seed"
 
-export interface BackgroundPreset {
+export interface ActiveBackground {
 	id: string
 	name: string
-	type: "image" | "gradient"
-	value: string
-	/** Precomputed with seedFromPixels so presets theme with no flash. Custom
-	 * images have none and are sampled at runtime. */
+	/** A collection or daily photo URL (see image-cache.ts), or the user's own image. */
+	src: string
+	/** Collection photos carry one. Others are sampled at runtime (use-seed.ts). */
 	seed?: Seed
+	credit?: string
 }
 
-export const PRESETS: BackgroundPreset[] = [
-	{
-		id: "peaks",
-		name: "Peaks",
-		type: "image",
-		value: "/backgrounds/peaks.png",
-		seed: { hue: 274, chroma: 0.47 },
-	},
-	{
-		id: "forest",
-		name: "Forest",
-		type: "image",
-		value: "/backgrounds/forest.png",
-		seed: { hue: 269, chroma: 0.42 },
-	},
-	{
-		id: "ocean",
-		name: "Ocean",
-		type: "image",
-		value: "/backgrounds/ocean.png",
-		seed: { hue: 203, chroma: 0.38 },
-	},
-	{
-		id: "sunset",
-		name: "Sunset",
-		type: "image",
-		value: "/backgrounds/sunset.png",
-		seed: { hue: 256, chroma: 0.71 },
-	},
-	{
-		id: "aurora",
-		name: "Aurora",
-		type: "image",
-		value: "/backgrounds/aurora.png",
-		seed: { hue: 265, chroma: 0 },
-	},
-	{
-		id: "tulips",
-		name: "Tulips",
-		type: "image",
-		value: "/backgrounds/pink-tulips-on-wood-texture.jpg",
-		seed: { hue: 62, chroma: 0.55 },
-	},
-	{
-		id: "rose",
-		name: "Rose",
-		type: "image",
-		value: "/backgrounds/red-rose-with-dew-drops.jpg",
-		seed: { hue: 24, chroma: 0.54 },
-	},
-	{
-		id: "autumn",
-		name: "Autumn",
-		type: "image",
-		value: "/backgrounds/warm-colored-autumn-leaves.jpg",
-		seed: { hue: 55, chroma: 0.54 },
-	},
-]
+export const DAILY = "daily"
 
-export const backgroundPresetId = defineStorageItem<string>(
+/**
+ * DAILY (a random photo from the internet each day, see dailyPhotoUrl) or a
+ * collection id. An id that is not in the collection — gone, or never set —
+ * reads as DAILY, so a new install starts on the wallpaper of the day.
+ */
+export const backgroundChoice = defineStorageItem<string>(
 	"local",
 	"dx-background",
-	PRESETS[0].id,
+	DAILY,
 )
 
 export const customBackground = defineStorageItem<string | null, unknown>(
@@ -91,29 +40,34 @@ export const customBackground = defineStorageItem<string | null, unknown>(
 
 export function useBackground() {
 	const {
-		value: presetId,
-		setValue: setPresetId,
-		loaded: presetLoaded,
-	} = useStorageItem(backgroundPresetId)
+		value: choice,
+		setValue: setChoice,
+		loaded: choiceLoaded,
+	} = useStorageItem(backgroundChoice)
 	const {
 		value: customUrl,
 		setValue: setCustomUrl,
 		loaded: customLoaded,
 	} = useStorageItem(customBackground)
-	const loaded = presetLoaded && customLoaded
+	const loaded = choiceLoaded && customLoaded
 
-	const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0]
+	const picked = COLLECTION.find((w) => w.id === choice)
 
-	const active: BackgroundPreset = customUrl
-		? { id: "custom", name: "Custom", type: "image", value: customUrl }
-		: preset
+	const active: ActiveBackground = customUrl
+		? { id: "custom", name: "Your own", src: customUrl }
+		: picked
+			? { ...picked, src: fullUrl(picked) }
+			: { id: DAILY, name: "Photo of the day", src: dailyPhotoUrl() }
 
-	const setBackground = async (next: BackgroundPreset) => {
-		// Clearing the custom image is what makes a preset take effect.
-		await Promise.all([setPresetId(next.id), setCustomUrl(null)])
+	/** A collection id or DAILY. Clearing your own image is what makes it take effect. */
+	const setWallpaper = (id: string) =>
+		Promise.all([setChoice(id), setCustomUrl(null)])
+
+	return {
+		active,
+		daily: !customUrl && !picked,
+		setWallpaper,
+		setCustomBackground: setCustomUrl,
+		loaded,
 	}
-
-	const setCustomBackground = (url: string) => setCustomUrl(url)
-
-	return { active, setBackground, setCustomBackground, loaded }
 }
