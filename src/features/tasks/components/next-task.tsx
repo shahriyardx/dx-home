@@ -29,7 +29,10 @@ export function NextTask() {
 	const task = tasks.find((t) => !t.done && t.deadline)
 	if (!task) return null
 
-	const done = ticked === task.id
+	// Keyed by deadline too: a repeating task stays the same task when it
+	// moves on, and must come back unticked.
+	const tickKey = `${task.id}:${task.deadline?.getTime()}`
+	const done = ticked === tickKey
 	const badge = deadlineBadge(task.deadline, now)
 
 	return (
@@ -37,13 +40,13 @@ export function NextTask() {
 			<span className="size-1.5 shrink-0 rounded-[2px] bg-white/25" />
 			<span
 				// Keyed so the next task pops in instead of swapping text in place.
-				key={task.id}
+				key={tickKey}
 				className="pop-in flex h-9 min-w-0 items-center gap-2.5 rounded-[0.875rem] bg-surface ps-2.5 pe-1.5 text-[15px] [text-shadow:none]"
 			>
 				<Checkbox.Root
 					checked={done}
 					onCheckedChange={() => {
-						setTicked(task.id)
+						setTicked(tickKey)
 						setTimeout(() => toggleTask(task.id), TICK_MS)
 					}}
 					aria-label={`Done: ${task.title}`}

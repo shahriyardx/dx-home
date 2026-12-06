@@ -1,5 +1,5 @@
 import { format } from "date-fns"
-import { CalendarIcon, Clock } from "lucide-react"
+import { CalendarIcon, Check, Clock, Repeat as RepeatIcon } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { useNewtabSettings } from "@/features/settings"
 import {
@@ -9,6 +9,7 @@ import {
 	withDate,
 	withTime,
 } from "@/features/tasks/lib/deadline"
+import { REPEATS, type Repeat } from "@/features/tasks/lib/repeat"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { Calendar } from "@/shared/ui/calendar"
@@ -185,6 +186,59 @@ export function TimeChip({ value, onChange }: Props) {
 				<Button variant="primary" size="sm" onClick={save}>
 					OK
 				</Button>
+			</div>
+		</Chip>
+	)
+}
+
+/** How often a task comes back. Shown only once it has a date. */
+export function RepeatChip({
+	value,
+	onChange,
+}: {
+	value: Repeat | undefined
+	onChange: (value: Repeat | undefined) => void
+}) {
+	const [open, setOpen] = useState(false)
+	const current = REPEATS.find((r) => r.value === value)
+	const options = [{ value: undefined, label: "Never" }, ...REPEATS]
+
+	return (
+		<Chip
+			on={!!value}
+			open={open}
+			onOpenChange={setOpen}
+			width="w-48 p-1.5"
+			label={
+				<>
+					<RepeatIcon />
+					{current?.short ?? "Repeat"}
+				</>
+			}
+		>
+			<div className="flex flex-col">
+				{options.map((o) => {
+					const on = o.value === value
+					return (
+						<button
+							type="button"
+							key={o.label}
+							onClick={() => {
+								onChange(o.value)
+								setOpen(false)
+							}}
+							className={cn(
+								"flex h-9 items-center justify-between rounded-[0.75rem] px-3 text-left text-sm font-medium transition-colors",
+								on
+									? "bg-tonal font-bold text-on-tonal"
+									: "hover:bg-field-hover",
+							)}
+						>
+							{o.label}
+							{on && <Check className="size-4" />}
+						</button>
+					)
+				})}
 			</div>
 		</Chip>
 	)

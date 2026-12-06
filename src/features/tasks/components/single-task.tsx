@@ -1,6 +1,9 @@
 import { Checkbox } from "@base-ui/react/checkbox"
-import { Check, Pencil, Trash } from "lucide-react"
+import { format } from "date-fns"
+import { Check, Pencil, Repeat, Trash } from "lucide-react"
 import { useEffect, useState } from "react"
+import { addDays, sameDay } from "@/features/tasks/lib/deadline"
+import { nextDue } from "@/features/tasks/lib/repeat"
 import { deadlineBadge } from "@/features/tasks/lib/view"
 import type { Task } from "@/features/tasks/tasks-context"
 import { useTasksContext } from "@/features/tasks/tasks-context"
@@ -17,6 +20,16 @@ type Props = {
 
 /** Matches the collapsible transition in tailwind.css. */
 const LEAVE_MS = 320
+/** How long a ticked repeating task shows when it comes back. */
+const NEXT_MS = 900
+
+/** "4:30 PM" today, "Mon 4:30 PM" this week, "Dec 14" further out. */
+const whenLabel = (date: Date, now: Date) =>
+	sameDay(date, now)
+		? format(date, "h:mm a")
+		: date < addDays(now, 7)
+			? format(date, "EEE h:mm a")
+			: format(date, "MMM d")
 
 const BADGE_TONE = {
 	overdue: "bg-danger-container text-on-danger-container",
@@ -33,12 +46,18 @@ const SingleTask = ({ task, now }: Props) => {
 	// as it jumps to another group.
 	const [done, setDone] = useState(task.done)
 	const [leaving, setLeaving] = useState(false)
+	// A ticked repeating task: when it comes back, shown before it moves there.
+	const [next, setNext] = useState<Date>()
 
-	// Lists that keep the row (a calendar day shows done tasks too) reopen it.
+	// Lists that keep the row (a calendar day shows done tasks too) reopen it,
+	// and a repeating task that moved on starts fresh.
+	const due = task.deadline?.getTime()
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reset when the task changes.
 	useEffect(() => {
 		setDone(task.done)
 		setLeaving(false)
-	}, [task.done])
+		setNext(undefined)
+	}, [task.done, due])
 
 	const leave = (commit: () => void) => {
 		setLeaving(true)
@@ -47,16 +66,24 @@ const SingleTask = ({ task, now }: Props) => {
 
 	const badge = done ? null : deadlineBadge(task.deadline, now)
 
+	const tick = () => {
+		if (task.repeat && task.deadline && !done) {
+			setDone(true)
+			setNext(nextDue(task.deadline, task.repeat, new Date()))
+			setTimeout(() => leave(() => toggleTask(task.id)), NEXT_MS)
+			return
+		}
+		setDone(!done)
+		leave(() => toggleTask(task.id))
+	}
+
 	return (
 		<div className={cn("collapsible", !leaving && "expanded")}>
 			<div className="min-h-0 overflow-hidden">
 				<div className="group pop-in flex items-center gap-3 rounded-[1.25rem] bg-field px-3.5 py-3 transition-colors hover:bg-field-hover">
 					<Checkbox.Root
 						checked={done}
-						onCheckedChange={() => {
-							setDone(!done)
-							leave(() => toggleTask(task.id))
-						}}
+						onCheckedChange={tick}
 						aria-label={task.title}
 						className={cn(
 							"pressable grid size-5 shrink-0 place-items-center rounded-[0.4375rem] transition-[background-color,box-shadow] duration-200",
@@ -93,6 +120,18 @@ const SingleTask = ({ task, now }: Props) => {
 						)}
 					</div>
 
+					{next && (
+						<span className="pop-in flex shrink-0 items-center gap-1.5 rounded-[0.625rem] bg-tonal px-2 py-0.5 text-xs font-bold text-on-tonal tabular-nums">
+							<Repeat className="size-3.5" strokeWidth={2.5} />
+							Next: {whenLabel(next, now)}
+						</span>
+					)}
+					{task.repeat && badge && (
+						<Repeat
+							aria-label="Repeats"
+							className="-me-1 size-4 shrink-0 text-muted group-focus-within:hidden group-hover:hidden"
+						/>
+					)}
 					{/* The badge gives way to the actions on hover, in the same spot. */}
 					{badge && (
 						<span
@@ -134,6 +173,7 @@ const SingleTask = ({ task, now }: Props) => {
 							title: task.title,
 							description: task.description || "",
 							deadline: task.deadline,
+							repeat: task.repeat,
 						}}
 						onSubmit={async (values) => {
 							await updateTask(task.id, values)

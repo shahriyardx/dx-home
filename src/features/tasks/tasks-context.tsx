@@ -9,6 +9,7 @@ import {
 import { createId } from "@paralleldrive/cuid2"
 import { defineStorageItem, useStorageItem } from "@/shared/storage"
 import { pruneDone } from "@/features/tasks/lib/prune"
+import { isRepeat, nextDue, type Repeat } from "@/features/tasks/lib/repeat"
 import type { TaskType } from "@/features/tasks/schema"
 
 export interface Task {
@@ -19,6 +20,8 @@ export interface Task {
 	/** When it was ticked; done tasks are cleared 7 days after this. */
 	doneAt?: Date
 	deadline?: Date
+	/** Ticking moves the deadline on instead of marking it done. */
+	repeat?: Repeat
 	createdAt: Date
 }
 
@@ -30,6 +33,7 @@ interface StoredTask {
 	done: boolean
 	doneAt?: string
 	deadline?: string
+	repeat?: string
 	createdAt: string
 }
 
@@ -50,6 +54,7 @@ export const tasksItem = defineStorageItem<Task[], StoredTask[]>(
 				...task,
 				doneAt: task.doneAt ? new Date(task.doneAt) : undefined,
 				deadline: task.deadline ? new Date(task.deadline) : undefined,
+				repeat: isRepeat(task.repeat) ? task.repeat : undefined,
 				createdAt: new Date(task.createdAt),
 			})),
 	},
@@ -117,6 +122,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 					description: values.description,
 					done: false,
 					deadline: values.deadline,
+					repeat: values.deadline ? values.repeat : undefined,
 					createdAt: new Date(),
 				},
 			])
@@ -134,6 +140,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 								title: values.title,
 								description: values.description,
 								deadline: values.deadline,
+								repeat: values.deadline ? values.repeat : undefined,
 							}
 						: task,
 				),
@@ -153,13 +160,19 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 		async (id: string) => {
 			await write(
 				stored.map((task) =>
-					task.id === id
-						? {
-								...task,
-								done: !task.done,
-								doneAt: task.done ? undefined : new Date(),
-							}
-						: task,
+					task.id !== id
+						? task
+						: task.repeat && task.deadline && !task.done
+							? // Repeating: on to the next time it is due, still open.
+								{
+									...task,
+									deadline: nextDue(task.deadline, task.repeat, new Date()),
+								}
+							: {
+									...task,
+									done: !task.done,
+									doneAt: task.done ? undefined : new Date(),
+								},
 				),
 			)
 		},

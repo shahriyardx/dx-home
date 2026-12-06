@@ -9,7 +9,8 @@ import {
 import { useTasksContext } from "@/features/tasks/tasks-context"
 import { useShortcut } from "@/shared/hooks/use-shortcut"
 import { cn } from "@/shared/lib/utils"
-import { DateChip, TimeChip } from "./deadline-picker"
+import type { Repeat } from "@/features/tasks/lib/repeat"
+import { DateChip, RepeatChip, TimeChip } from "./deadline-picker"
 
 /** The date popover renders in a portal; clicks and keys inside it are ours. */
 const inPopover = (target: EventTarget | null) =>
@@ -34,6 +35,7 @@ export function QuickAdd() {
 	const [title, setTitle] = useState("")
 	const [note, setNote] = useState("")
 	const [deadline, setDeadline] = useState<Date>()
+	const [repeat, setRepeat] = useState<Repeat>()
 	const formRef = useRef<HTMLFormElement>(null)
 	const titleRef = useRef<HTMLInputElement>(null)
 
@@ -55,6 +57,7 @@ export function QuickAdd() {
 		setTitle("")
 		setNote("")
 		setDeadline(undefined)
+		setRepeat(undefined)
 		setOpen(false)
 		titleRef.current?.blur()
 	}
@@ -75,10 +78,16 @@ export function QuickAdd() {
 		e.preventDefault()
 		const t = title.trim()
 		if (!t) return
-		await addTask({ title: t, description: note.trim() || undefined, deadline })
+		await addTask({
+			title: t,
+			description: note.trim() || undefined,
+			deadline,
+			repeat,
+		})
 		setTitle("")
 		setNote("")
 		setDeadline(undefined)
+		setRepeat(undefined)
 		titleRef.current?.focus()
 	}
 
@@ -141,11 +150,16 @@ export function QuickAdd() {
 						/>
 						<div className="mt-3.5 flex items-center gap-1.5">
 							<DateChip value={deadline} onChange={setDeadline} />
-							{/* A time means nothing without a day, so it waits for one. */}
+							{/* A time or a repeat means nothing without a day, so they wait for one. */}
 							{deadline && (
-								<span className="pop-in">
-									<TimeChip value={deadline} onChange={setDeadline} />
-								</span>
+								<>
+									<span className="pop-in">
+										<TimeChip value={deadline} onChange={setDeadline} />
+									</span>
+									<span className="pop-in">
+										<RepeatChip value={repeat} onChange={setRepeat} />
+									</span>
+								</>
 							)}
 							<button
 								type="submit"
