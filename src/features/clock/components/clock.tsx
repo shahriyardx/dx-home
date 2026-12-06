@@ -95,10 +95,12 @@ const Clock = () => {
 							<span className="text-white/85">{ss}</span>
 						</>
 					) : settings.clock24h ? null : (
-						// Full size so the line reads as one block; dimmed so the time still
-						// leads. Below the white/70 wallpaper floor on purpose: at this size it
-						// stays readable, and the hours and minutes carry the information.
-						<span className="ms-[0.15em] text-white/40">{ampm}</span>
+						// Full size so the line reads as one block; the theme colour, see-through,
+						// so the time still leads. No shadow: on see-through text it shows
+						// through the letters and turns them a muddy grey.
+						<span className="ms-[0.15em] text-primary/60 [text-shadow:none]">
+							{ampm}
+						</span>
 					)}
 				</h1>
 
