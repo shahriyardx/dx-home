@@ -1,4 +1,4 @@
-import { ArrowUp, Plus } from "lucide-react"
+import { ArrowUp, CircleAlert, Plus } from "lucide-react"
 import {
 	type FormEvent,
 	type KeyboardEvent,
@@ -10,6 +10,7 @@ import { useTasksContext } from "@/features/tasks/tasks-context"
 import { useShortcut } from "@/shared/hooks/use-shortcut"
 import { cn } from "@/shared/lib/utils"
 import type { Repeat } from "@/features/tasks/lib/repeat"
+import { saveErrorMessage } from "@/features/tasks/lib/save-error"
 import { DateChip, RepeatChip, TimeChip } from "./deadline-picker"
 
 /** The date popover renders in a portal; clicks and keys inside it are ours. */
@@ -30,7 +31,9 @@ export const requestCompose = () => {
  * throws work away.
  */
 export function QuickAdd() {
-	const { addTask } = useTasksContext()
+	const { tasks, addTask, clearDone } = useTasksContext()
+	// Set when a save is rejected; the typed task stays so nothing is lost.
+	const [error, setError] = useState<string>()
 	const [open, setOpen] = useState(false)
 	const [title, setTitle] = useState("")
 	const [note, setNote] = useState("")
@@ -74,22 +77,45 @@ export function QuickAdd() {
 		return () => document.removeEventListener("pointerdown", onDown)
 	}, [open, empty])
 
-	const submit = async (e: FormEvent) => {
-		e.preventDefault()
+	const save = async () => {
 		const t = title.trim()
 		if (!t) return
-		await addTask({
-			title: t,
-			description: note.trim() || undefined,
-			deadline,
-			repeat,
-		})
+		try {
+			await addTask({
+				title: t,
+				description: note.trim() || undefined,
+				deadline,
+				repeat,
+			})
+		} catch (err) {
+			setError(saveErrorMessage(err))
+			return
+		}
+		setError(undefined)
 		setTitle("")
 		setNote("")
 		setDeadline(undefined)
 		setRepeat(undefined)
 		titleRef.current?.focus()
 	}
+
+	const submit = (e: FormEvent) => {
+		e.preventDefault()
+		void save()
+	}
+
+	/** Makes room, then tries the same task again. */
+	const clearAndRetry = async () => {
+		try {
+			await clearDone()
+		} catch (err) {
+			setError(saveErrorMessage(err))
+			return
+		}
+		await save()
+	}
+
+	const hasDone = tasks.some((task) => task.done)
 
 	const onKeyDown = (e: KeyboardEvent) => {
 		// React bubbles portal events through the tree: Esc in the date popover
@@ -98,81 +124,109 @@ export function QuickAdd() {
 	}
 
 	return (
-		<form
-			ref={formRef}
-			onSubmit={submit}
-			onKeyDown={onKeyDown}
-			onClick={() => {
-				if (open) return
-				setOpen(true)
-				titleRef.current?.focus()
-			}}
-			className={cn(
-				"bg-field transition-[border-radius,background-color] duration-300",
-				open
-					? "rounded-[1.375rem]"
-					: "cursor-text rounded-[1rem] hover:bg-field-hover",
-			)}
-		>
-			<div
+		<>
+			<form
+				ref={formRef}
+				onSubmit={submit}
+				onKeyDown={onKeyDown}
+				onClick={() => {
+					if (open) return
+					setOpen(true)
+					titleRef.current?.focus()
+				}}
 				className={cn(
-					"flex items-center transition-[padding,height] duration-300",
-					open ? "h-11 px-4 pt-1" : "h-12 px-3.5",
+					"bg-field transition-[border-radius,background-color] duration-300",
+					open
+						? "rounded-[1.375rem]"
+						: "cursor-text rounded-[1rem] hover:bg-field-hover",
 				)}
 			>
-				<Plus
-					aria-hidden="true"
+				<div
 					className={cn(
-						"shrink-0 text-primary transition-[width,margin,opacity] duration-300",
-						open ? "me-0 w-0 opacity-0" : "me-2.5 w-[1.125rem] opacity-100",
+						"flex items-center transition-[padding,height] duration-300",
+						open ? "h-11 px-4 pt-1" : "h-12 px-3.5",
 					)}
-				/>
-				<input
-					ref={titleRef}
-					value={title}
-					onChange={(e) => setTitle(e.target.value)}
-					onFocus={() => setOpen(true)}
-					placeholder={open ? "Task name" : "Add a task"}
-					aria-label="Task name"
-					className="w-full min-w-0 bg-transparent text-[15px] font-semibold text-fg outline-none placeholder:font-normal placeholder:text-muted/80"
-				/>
-			</div>
+				>
+					<Plus
+						aria-hidden="true"
+						className={cn(
+							"shrink-0 text-primary transition-[width,margin,opacity] duration-300",
+							open ? "me-0 w-0 opacity-0" : "me-2.5 w-[1.125rem] opacity-100",
+						)}
+					/>
+					<input
+						ref={titleRef}
+						value={title}
+						onChange={(e) => {
+							setTitle(e.target.value)
+							setError(undefined)
+						}}
+						onFocus={() => setOpen(true)}
+						placeholder={open ? "Task name" : "Add a task"}
+						aria-label="Task name"
+						className="w-full min-w-0 bg-transparent text-[15px] font-semibold text-fg outline-none placeholder:font-normal placeholder:text-muted/80"
+					/>
+				</div>
 
-			<div className={cn("collapsible", open && "expanded")} inert={!open}>
-				<div className="min-h-0 overflow-hidden">
-					<div className="px-4 pb-3">
-						<input
-							value={note}
-							onChange={(e) => setNote(e.target.value)}
-							placeholder="Note"
-							aria-label="Note"
-							className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted/70"
-						/>
-						<div className="mt-3.5 flex items-center gap-1.5">
-							<DateChip value={deadline} onChange={setDeadline} />
-							{/* A time or a repeat means nothing without a day, so they wait for one. */}
-							{deadline && (
-								<>
-									<span className="pop-in">
-										<TimeChip value={deadline} onChange={setDeadline} />
-									</span>
-									<span className="pop-in">
-										<RepeatChip value={repeat} onChange={setRepeat} />
-									</span>
-								</>
-							)}
-							<button
-								type="submit"
-								title="Add task"
-								disabled={!title.trim()}
-								className="pressable ms-auto grid size-9 place-items-center rounded-[0.875rem] bg-primary text-on-primary transition-[opacity,scale] duration-300 disabled:scale-90 disabled:opacity-40"
-							>
-								<ArrowUp className="size-[1.125rem]" strokeWidth={2.4} />
-							</button>
+				<div className={cn("collapsible", open && "expanded")} inert={!open}>
+					<div className="min-h-0 overflow-hidden">
+						<div className="px-4 pb-3">
+							<input
+								value={note}
+								onChange={(e) => setNote(e.target.value)}
+								placeholder="Note"
+								aria-label="Note"
+								className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-muted/70"
+							/>
+							<div className="mt-3.5 flex items-center gap-1.5">
+								<DateChip value={deadline} onChange={setDeadline} />
+								{/* A time or a repeat means nothing without a day, so they wait for one. */}
+								{deadline && (
+									<>
+										<span className="pop-in">
+											<TimeChip value={deadline} onChange={setDeadline} />
+										</span>
+										<span className="pop-in">
+											<RepeatChip value={repeat} onChange={setRepeat} />
+										</span>
+									</>
+								)}
+								<button
+									type="submit"
+									title="Add task"
+									disabled={!title.trim()}
+									className="pressable ms-auto grid size-9 place-items-center rounded-[0.875rem] bg-primary text-on-primary transition-[opacity,scale] duration-300 disabled:scale-90 disabled:opacity-40"
+								>
+									<ArrowUp className="size-[1.125rem]" strokeWidth={2.4} />
+								</button>
+							</div>
 						</div>
 					</div>
 				</div>
-			</div>
-		</form>
+			</form>
+			{error && (
+				<div
+					role="alert"
+					className="pop-in mt-2.5 flex items-center gap-2.5 rounded-[1rem] bg-danger-container py-2 ps-3.5 pe-2 text-sm font-semibold text-on-danger-container"
+				>
+					<CircleAlert className="size-4 shrink-0" />
+					<span className="flex-1">
+						{error}
+						{!hasDone && error.includes("full") && (
+							<span className="font-normal"> Delete a task to make room.</span>
+						)}
+					</span>
+					{hasDone && (
+						<button
+							type="button"
+							onClick={clearAndRetry}
+							className="pressable h-8 shrink-0 rounded-[0.75rem] bg-on-danger-container px-3 text-[13px] font-bold text-danger-container"
+						>
+							Clear done
+						</button>
+					)}
+				</div>
+			)}
+		</>
 	)
 }

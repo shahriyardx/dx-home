@@ -66,6 +66,8 @@ interface TasksContextValue {
 	updateTask: (id: string, values: TaskType) => Promise<void>
 	deleteTask: (id: string) => Promise<void>
 	toggleTask: (id: string) => Promise<void>
+	/** Deletes every done task, to make room when the list is full. */
+	clearDone: () => Promise<void>
 }
 
 const TasksContext = createContext<TasksContextValue | null>(null)
@@ -83,19 +85,24 @@ function sortTasks(tasks: Task[]): Task[] {
 export function TasksProvider({ children }: { children: ReactNode }) {
 	const { value: stored, setValue, loaded } = useStorageItem(tasksItem)
 	const tasks = sortTasks(stored)
+	// The list every action builds on. Set on each write, not only on render,
+	// so back-to-back actions (clear done, then add) see each other's result
+	// instead of the list from before the first one.
+	const current = useRef(stored)
+	current.current = stored
 
 	// storage.sync caps a single item at QUOTA_BYTES_PER_ITEM (8KB). Surfacing
 	// the rejection matters: swallowing it loses the task with no sign that
 	// anything went wrong.
 	const write = useCallback(
 		async (next: Task[]) => {
+			const before = current.current
+			current.current = next
 			try {
 				await setValue(next)
 			} catch (err) {
-				console.error(
-					"[dx-home] could not save tasks — storage.sync item quota reached",
-					err,
-				)
+				current.current = before
+				console.error("[dx-home] could not save tasks", err)
 				throw err
 			}
 		},
@@ -115,7 +122,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 	const addTask = useCallback(
 		async (values: TaskType) => {
 			await write([
-				...stored,
+				...current.current,
 				{
 					id: createId(),
 					title: values.title,
@@ -127,13 +134,13 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 				},
 			])
 		},
-		[stored, write],
+		[write],
 	)
 
 	const updateTask = useCallback(
 		async (id: string, values: TaskType) => {
 			await write(
-				stored.map((task) =>
+				current.current.map((task) =>
 					task.id === id
 						? {
 								...task,
@@ -146,20 +153,20 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 				),
 			)
 		},
-		[stored, write],
+		[write],
 	)
 
 	const deleteTask = useCallback(
 		async (id: string) => {
-			await write(stored.filter((task) => task.id !== id))
+			await write(current.current.filter((task) => task.id !== id))
 		},
-		[stored, write],
+		[write],
 	)
 
 	const toggleTask = useCallback(
 		async (id: string) => {
 			await write(
-				stored.map((task) =>
+				current.current.map((task) =>
 					task.id !== id
 						? task
 						: task.repeat && task.deadline && !task.done
@@ -176,12 +183,17 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 				),
 			)
 		},
-		[stored, write],
+		[write],
+	)
+
+	const clearDone = useCallback(
+		() => write(current.current.filter((task) => !task.done)),
+		[write],
 	)
 
 	return (
 		<TasksContext.Provider
-			value={{ tasks, addTask, updateTask, deleteTask, toggleTask }}
+			value={{ tasks, addTask, updateTask, deleteTask, toggleTask, clearDone }}
 		>
 			{children}
 		</TasksContext.Provider>

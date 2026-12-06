@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import type { StorageItem } from "./item"
 
 export interface UseStorageItem<T> {
@@ -17,6 +17,8 @@ export interface UseStorageItem<T> {
 export function useStorageItem<T>(item: StorageItem<T>): UseStorageItem<T> {
 	const [value, setValue] = useState<T>(item.fallback)
 	const [loaded, setLoaded] = useState(false)
+	const latest = useRef(value)
+	latest.current = value
 
 	useEffect(() => {
 		let active = true
@@ -40,9 +42,17 @@ export function useStorageItem<T>(item: StorageItem<T>): UseStorageItem<T> {
 	const update = useCallback(
 		async (next: T) => {
 			// Optimistic: the watcher would deliver this anyway, but not until the
-			// write round-trips, which shows as input lag on toggles.
+			// write round-trips, which shows as input lag on toggles. A rejected
+			// write (sync's 8KB item quota) is rolled back, or the screen would
+			// show something that was never saved.
+			const before = latest.current
 			setValue(next)
-			await item.set(next)
+			try {
+				await item.set(next)
+			} catch (err) {
+				setValue(before)
+				throw err
+			}
 		},
 		[item],
 	)

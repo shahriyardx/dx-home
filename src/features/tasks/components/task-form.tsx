@@ -1,6 +1,7 @@
-import { useCallback } from "react"
+import { useCallback, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { saveErrorMessage } from "@/features/tasks/lib/save-error"
 import { taskSchema, type TaskType } from "@/features/tasks/schema"
 import { Button } from "@/shared/ui/button"
 import { TextField } from "@/shared/ui/text-field"
@@ -15,6 +16,7 @@ type Props = {
 
 const TaskForm = ({ onSuccess, defaultValues, onSubmit }: Props) => {
 	const { addTask } = useTasksContext()
+	const [error, setError] = useState<string>()
 
 	const form = useForm({
 		resolver: zodResolver(taskSchema),
@@ -29,11 +31,14 @@ const TaskForm = ({ onSuccess, defaultValues, onSubmit }: Props) => {
 
 	const handleSubmit = useCallback(
 		async (values: TaskType) => {
-			if (onSubmit) {
-				await onSubmit(values)
-			} else {
-				await addTask(values)
+			try {
+				if (onSubmit) await onSubmit(values)
+				else await addTask(values)
+			} catch (err) {
+				setError(saveErrorMessage(err))
+				return
 			}
+			setError(undefined)
 			form.reset({
 				title: "",
 				description: "",
@@ -105,6 +110,12 @@ const TaskForm = ({ onSuccess, defaultValues, onSubmit }: Props) => {
 					</div>
 				)}
 			/>
+
+			{error && (
+				<p role="alert" className="text-sm font-semibold text-danger">
+					{error}
+				</p>
+			)}
 
 			<div className="flex justify-end pt-1">
 				<Button type="submit" variant="primary">
