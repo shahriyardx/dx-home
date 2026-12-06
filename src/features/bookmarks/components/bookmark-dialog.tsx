@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { type ReactElement, useState } from "react"
+import { type ReactElement, useId, useState } from "react"
 import { useForm } from "react-hook-form"
 import { bookmarkSchema, type BookmarkType } from "@/features/bookmarks/schema"
 import { useBookmarks } from "@/features/bookmarks/use-bookmarks"
@@ -18,6 +18,7 @@ const EMPTY = { label: "", url: "https://" }
 /** `children` becomes the trigger, so it must be a single element. */
 export function BookmarkDialog({ children }: { children: ReactElement }) {
 	const [open, setOpen] = useState(false)
+	const formId = useId()
 	const { addBookmark } = useBookmarks()
 
 	const form = useForm<BookmarkType>({
@@ -35,10 +36,10 @@ export function BookmarkDialog({ children }: { children: ReactElement }) {
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger render={children} />
 			<DialogContent title="Add bookmark">
-				<BookmarkForm form={form} handleSubmit={handleSubmit} />
+				<BookmarkForm id={formId} form={form} handleSubmit={handleSubmit} />
 				<DialogFooter>
 					<DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
-					<Button variant="primary" onClick={form.handleSubmit(handleSubmit)}>
+					<Button variant="primary" type="submit" form={formId}>
 						Add
 					</Button>
 				</DialogFooter>

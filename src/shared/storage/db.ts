@@ -7,6 +7,15 @@ interface Bookmark {
 	url: string
 	/** Position set by drag-and-drop. Not indexed, so no schema bump; older rows fall back to id. */
 	order?: number
+	/** The folder it sits in; none means it is on the bookmark row itself. Not indexed. */
+	folderId?: number
+}
+
+/** A group of bookmarks shown as one tile. Shares the row's order with loose bookmarks. */
+export interface Folder {
+	id: number
+	name: string
+	order: number
 }
 
 export interface ClosedTab {
@@ -29,6 +38,7 @@ const db = new Dexie("dx-database") as Dexie & {
 	bookmarks: EntityTable<Bookmark, "id">
 	recenttabs: EntityTable<ClosedTab, "id">
 	readinglist: EntityTable<ReadingItem, "id">
+	folders: EntityTable<Folder, "id">
 }
 
 db.version(1).stores({
@@ -58,6 +68,11 @@ db.version(4).stores({
 // installs still migrate through them before it is dropped here.
 db.version(5).stores({
 	tasks: null,
+})
+
+// Bookmark folders. Only the new table: a bookmark's `folderId` is not indexed.
+db.version(6).stores({
+	folders: "++id",
 })
 
 db.on("populate", () => {

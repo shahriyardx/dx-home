@@ -70,10 +70,11 @@ test("v4 -> v5 drops tasks and preserves user data", async () => {
 
 	expect(db.tables.map((t) => t.name).sort()).toEqual([
 		"bookmarks",
+		"folders",
 		"readinglist",
 		"recenttabs",
 	])
-	expect(db.verno).toBe(5)
+	expect(db.verno).toBe(6)
 
 	db.close()
 })

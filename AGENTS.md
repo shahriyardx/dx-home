@@ -64,11 +64,17 @@ await item.get() / item.set(v) / item.watch(cb)            // anywhere else
 | `local` | this profile | `dx-newtab-settings`, `dx-background`, `dx-background-custom`, `dx-main-layout`, `dx-right-panel-section`, `dx-weather` |
 | `sync` | across devices, **8KB per item** | `dx-tasks` |
 | `session` | until the worker dies | `dx-open-tabs` |
-| Dexie | this profile, unbounded | `bookmarks`, `recenttabs`, `readinglist` |
+| Dexie | this profile, unbounded | `bookmarks`, `folders`, `recenttabs`, `readinglist` |
 
-Dexie schema is at v5. Versions 1–4 keep their `tasks` declaration so existing
-installs migrate through them; v5 drops it. **Never edit an existing version** —
-add a new one. `db.test.ts` exercises the upgrade against a populated v4.
+Dexie schema is at v6. Versions 1–4 keep their `tasks` declaration so existing
+installs migrate through them; v5 drops it; v6 adds `folders`. **Never edit an
+existing version** — add a new one. `db.test.ts` exercises the upgrade against
+a populated v4.
+
+Bookmark folders: a bookmark's `folderId` and `order` are plain (unindexed)
+fields, so they needed no schema bump. Loose bookmarks and folders share one
+row order (`features/bookmarks/order.ts` → `rowItems`). All writes go through
+`features/bookmarks/store.ts`, one transaction each.
 
 ---
 
