@@ -38,7 +38,9 @@ const chromeIcon = (pageUrl: string, size: number) =>
  * error. Compare against that globe once, so those sites can fall back to the
  * network instead of all showing the same icon.
  */
-let globe: Promise<string> | undefined
+// One per size: the globe's bytes differ by size, so a 48px icon compared
+// against a 32px globe would never match and the globe would show as an icon.
+const globes = new Map<number, Promise<string>>()
 const bytesOf = async (src: string) => {
 	const buf = await (await fetch(src)).arrayBuffer()
 	return new Uint8Array(buf).join(",")
@@ -46,7 +48,11 @@ const bytesOf = async (src: string) => {
 
 async function resolveChromeIcon(url: string, size: number) {
 	const src = chromeIcon(url, size)
-	globe ??= bytesOf(chromeIcon("https://example.invalid/", size))
+	let globe = globes.get(size)
+	if (!globe) {
+		globe = bytesOf(chromeIcon("https://example.invalid/", size))
+		globes.set(size, globe)
+	}
 	const [mine, generic] = await Promise.all([bytesOf(src), globe])
 	return mine === generic ? null : src
 }
