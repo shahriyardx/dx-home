@@ -15,7 +15,6 @@ const sameServers = (a: DevServer[], b: DevServer[]) =>
 export function useDevServers() {
 	const [servers, setServers] = useState<DevServer[]>([])
 	const [granted, setGranted] = useState<boolean | null>(null)
-	const [scanning, setScanning] = useState(false)
 	const inFlight = useRef(false)
 
 	const scan = useCallback(async () => {
@@ -23,7 +22,6 @@ export function useDevServers() {
 		// double the request rate for no gain.
 		if (inFlight.current) return
 		inFlight.current = true
-		setScanning(true)
 		try {
 			const found = await discoverDevServers()
 			// Only swap state when something actually changed — otherwise every poll
@@ -31,7 +29,6 @@ export function useDevServers() {
 			setServers((prev) => (sameServers(prev, found) ? prev : found))
 		} finally {
 			inFlight.current = false
-			setScanning(false)
 		}
 	}, [])
 
@@ -91,5 +88,5 @@ export function useDevServers() {
 		return ok
 	}, [scan])
 
-	return { servers, granted, scanning, enable, rescan: scan }
+	return { servers, granted, enable }
 }

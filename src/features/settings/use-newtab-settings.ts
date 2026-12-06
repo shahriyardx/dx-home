@@ -21,10 +21,9 @@ const DEFAULTS: NewtabSettings = {
 	showRecentTabs: true,
 	showRightPanel: true,
 	showReadingList: true,
-	// On by default, but inert until localhost access is granted in settings —
-	// the section renders nothing at all without it, so this costs a user who
-	// never runs a dev server exactly nothing.
-	showDevServers: true,
+	// Off by default: most people never run a dev server. Turning it on in
+	// settings is also what asks for localhost access.
+	showDevServers: false,
 	fahrenheit: false,
 }
 

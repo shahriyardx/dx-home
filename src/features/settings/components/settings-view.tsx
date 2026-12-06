@@ -43,8 +43,8 @@ export function SettingsView() {
 		hasLocalhostAccess().then(setLocalhostAccess)
 	}, [])
 
-	// The setting defaults to on, so it is true before access exists. What the
-	// user sees — and what the toggle acts on — has to be the effective state,
+	// Installs from before 0.5.1 stored it on, so it can be true before access
+	// exists. What the user sees — and what the toggle acts on — has to be the effective state,
 	// not the stored flag, or the first click reads as "turn off" and the
 	// permission is never requested.
 	const devServersOn = settings.showDevServers && localhostAccess === true
