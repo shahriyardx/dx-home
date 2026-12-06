@@ -10,19 +10,22 @@ No account. No ads. No paywall. No analytics.
 
 ## Features
 
-- **Command bar** — search the web, or go straight to a domain. Type `2+3*4` to
+- **Command bar** — search the web and your own bookmarks, tasks and reading
+  list, or go straight to a domain. Type `2+3*4` to
   calculate and press Enter to copy. `!gh react`, `!npm zod`, `!mdn fetch` to
   search GitHub, npm or MDN. `:3000` or `localhost:5173` to open a dev server. A
   hint under the bar says what Enter will do.
 - **Dev servers** — optionally lists the HTTP servers running on your machine,
   named after each app. Databases never appear; only things that speak HTTP can.
-- **Bookmarks** — your top sites as shortcuts, plus your own.
-- **Tasks** — todo list with deadlines and a calendar view. Right-click any text
-  or link to capture one.
-- **Reading list** — save from the sidepanel or the right-click menu, mark as
-  read, filter.
+- **Bookmarks** — your top sites as shortcuts, plus your own. Drop one on
+  another to make a folder.
+- **Tasks** — todo list with deadlines, repeats and a calendar view. Right-click
+  any text or link to capture one.
+- **Reading list** — save from the sidepanel or the right-click menu, grouped
+  by day, tick to mark read.
 - **Recent tabs** — recently closed tabs, so you never lose one.
-- **Backgrounds** — presets, or right-click any image on the web.
+- **Wallpapers** — a new photo from the internet every day, a small
+  collection, your own image, or right-click any image on the web.
 - **Clock** — click for a full-screen focus view.
 
 ## Development

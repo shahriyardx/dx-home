@@ -14,19 +14,19 @@ Key Features:
 
 - Dev Servers: Optionally finds the HTTP servers running on your machine and lists them on your new tab, named after each app. Start a project on :3000 and it appears within seconds. Databases never show up — only real HTTP servers. Off until you allow it, and turning it off gives the access straight back.
 
-- Custom Backgrounds: Pick from preset wallpapers in the sidepanel, or right-click any image on the web to set it as your background.
+- Wallpapers: A new photo from the internet every day, with the photographer's name. Or pick one from the collection, use your own image, or right-click any image on the web to set it as your background.
 
-- Bookmarks: Your top sites as clean shortcuts for one-click access. Add, edit and remove your own.
+- Bookmarks: Your top sites as clean shortcuts for one-click access. Add, edit and remove your own. Drop one bookmark on another to make a folder.
 
-- Tasks: Built-in todo list with deadlines and a calendar view. Right-click any text or link to quickly create a task.
+- Tasks: Built-in todo list with deadlines, repeating tasks and a calendar view. Right-click any text or link to quickly create a task.
 
-- Reading List: Save pages to read later from the sidepanel or the right-click menu. Mark as read, filter by status, and reach it from both the new tab and the sidepanel.
+- Reading List: Save pages to read later from the sidepanel or the right-click menu. Grouped by day, tick to mark as read, and reach it from both the new tab and the sidepanel.
 
 - Recent Tabs: Automatically tracks your recently closed tabs so you never lose one.
 
 - Clock: Clean time display. Click it for a full-screen focus view.
 
-- Sidepanel: Open it from the extension icon to manage backgrounds, your reading list, and settings.
+- Sidepanel: Open it from the extension icon, or right-click the new tab, to manage wallpapers, your reading list, and settings.
 
 - Settings: Toggle every section — clock, search, bookmarks, recent tabs, dev servers, tasks, reading list — to see exactly what you want and nothing else.
 

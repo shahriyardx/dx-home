@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.5.0 — 2026-12-06
+
+### New
+
+- **Wallpaper of the day**: a new photo from the internet every day
+  (Unsplash, through Picsum), with the photographer's name in the side panel.
+  It is the default.
+- **Your own wallpaper**: pick an image file in the side panel.
+- **Bookmark folders**: drop one bookmark on another to make a folder, like
+  on a phone. Drag a bookmark out of an open folder to take it out. Rename or
+  ungroup from the right-click menu.
+- **Repeating tasks**: daily, on weekdays, weekly or monthly. Ticking one
+  moves it to its next date.
+- **Search everything**: the search bar also finds your bookmarks, tasks and
+  reading list. Use the arrow keys to pick, Enter to open.
+- **Open side panel** from the right-click menu on the new tab.
+
+### Changed
+
+- Wallpapers are no longer part of the extension. Each one downloads the
+  first time you pick it, then stays on your computer. The extension is about
+  half the size.
+- Bookmarks move smoothly while you drag them; the others slide out of the
+  way.
+- The Saved tab: one Save page button, pages grouped by day, and a tick to
+  mark a page read.
+- AM/PM takes the theme colour.
+- When a task can't be saved, you are told why, with a button to clear done
+  tasks and try again.
+
+### Fixed
+
+- Enter now submits the add and edit bookmark dialogs.
+- Bookmark icons inside folders no longer show a globe.
+- The right-click items meant for web pages no longer show on the new tab.
+
 ## 0.4.1 — 2026-12-06
 
 ### New
