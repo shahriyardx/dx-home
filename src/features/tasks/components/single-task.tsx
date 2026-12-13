@@ -146,7 +146,9 @@ const SingleTask = ({ task, now }: Props) => {
 							{badge.text}
 						</span>
 					)}
-					<div className="-my-1 -me-1.5 hidden gap-1 group-focus-within:flex group-hover:flex">
+					{/* -my-1.5 brings the 2rem buttons down to the 1.25rem text line, so the row
+					    keeps its height on hover instead of growing 4px. */}
+					<div className="-my-1.5 -me-1.5 hidden gap-1 group-focus-within:flex group-hover:flex">
 						<Button
 							variant="ghost"
 							size="icon-sm"
