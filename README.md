@@ -24,8 +24,8 @@ No account. No ads. No paywall. No analytics.
 - **Reading list** — save from the sidepanel or the right-click menu, grouped
   by day, tick to mark read.
 - **Recent tabs** — recently closed tabs, so you never lose one.
-- **Wallpapers** — a new photo from the internet every day, a small
-  collection, your own image, or right-click any image on the web.
+- **Wallpapers** — a small collection, a new photo from the internet every
+  day, your own image, or right-click any image on the web.
 - **Clock** — click for a full-screen focus view.
 
 ## Development

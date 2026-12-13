@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.1 — 2026-12-13
+
+### Changed
+
+- **Wallpaper**: a new install starts on the first wallpaper of the
+  collection, not the photo of the day. The photo of the day is still in the
+  side panel.
+- **Dev servers**: each server shows its port, its page title and a Running
+  dot. The rescan button is gone; the list updates by itself.
+- **Dev servers** are off by default. Turn them on in settings, which asks for
+  localhost access.
+
 ## 0.5.0 — 2026-12-06
 
 ### New

@@ -14,7 +14,7 @@ Key Features:
 
 - Dev Servers: Optionally finds the HTTP servers running on your machine and lists them on your new tab, named after each app. Start a project on :3000 and it appears within seconds. Databases never show up — only real HTTP servers. Off until you allow it, and turning it off gives the access straight back.
 
-- Wallpapers: A new photo from the internet every day, with the photographer's name. Or pick one from the collection, use your own image, or right-click any image on the web to set it as your background.
+- Wallpapers: Pick one from the collection, get a new photo from the internet every day with the photographer's name, use your own image, or right-click any image on the web to set it as your background.
 
 - Bookmarks: Your top sites as clean shortcuts for one-click access. Add, edit and remove your own. Drop one bookmark on another to make a folder.
 
