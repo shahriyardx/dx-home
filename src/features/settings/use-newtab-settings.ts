@@ -20,7 +20,7 @@ const DEFAULTS: NewtabSettings = {
 	showBookmarks: true,
 	showRecentTabs: true,
 	showRightPanel: true,
-	showReadingList: true,
+	showReadingList: false,
 	// Off by default: most people never run a dev server. Turning it on in
 	// settings is also what asks for localhost access.
 	showDevServers: false,
