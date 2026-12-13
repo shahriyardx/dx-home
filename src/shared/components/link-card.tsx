@@ -38,10 +38,11 @@ export function LinkCard({
 			<span className="flex size-8 shrink-0 items-center justify-center rounded-[0.75rem] bg-field">
 				{icon}
 			</span>
-			<span className="min-w-0">
+			{/* The cap is on both lines: a long domain alone used to stretch the card. */}
+			<span className="min-w-0 max-w-[22ch] text-[13px]">
 				<span
 					className={cn(
-						"block max-w-[22ch] truncate text-[13px] font-semibold",
+						"block truncate text-[13px] font-semibold",
 						read ? "text-muted line-through" : "text-fg",
 					)}
 				>
