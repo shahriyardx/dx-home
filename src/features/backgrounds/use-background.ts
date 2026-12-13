@@ -16,14 +16,14 @@ export interface ActiveBackground {
 export const DAILY = "daily"
 
 /**
- * DAILY (a random photo from the internet each day, see dailyPhotoUrl) or a
- * collection id. An id that is not in the collection — gone, or never set —
- * reads as DAILY, so a new install starts on the wallpaper of the day.
+ * A collection id or DAILY (a random photo from the internet each day, see
+ * dailyPhotoUrl). A new install starts on the first collection wallpaper; an
+ * id that is no longer in the collection reads as that one too.
  */
 export const backgroundChoice = defineStorageItem<string>(
 	"local",
 	"dx-background",
-	DAILY,
+	COLLECTION[0].id,
 )
 
 export const customBackground = defineStorageItem<string | null, unknown>(
@@ -51,13 +51,14 @@ export function useBackground() {
 	} = useStorageItem(customBackground)
 	const loaded = choiceLoaded && customLoaded
 
-	const picked = COLLECTION.find((w) => w.id === choice)
+	const daily = !customUrl && choice === DAILY
+	const picked = COLLECTION.find((w) => w.id === choice) ?? COLLECTION[0]
 
 	const active: ActiveBackground = customUrl
 		? { id: "custom", name: "Your own", src: customUrl }
-		: picked
-			? { ...picked, src: fullUrl(picked) }
-			: { id: DAILY, name: "Photo of the day", src: dailyPhotoUrl() }
+		: daily
+			? { id: DAILY, name: "Photo of the day", src: dailyPhotoUrl() }
+			: { ...picked, src: fullUrl(picked) }
 
 	/** A collection id or DAILY. Clearing your own image is what makes it take effect. */
 	const setWallpaper = (id: string) =>
@@ -65,7 +66,7 @@ export function useBackground() {
 
 	return {
 		active,
-		daily: !customUrl && !picked,
+		daily,
 		setWallpaper,
 		setCustomBackground: setCustomUrl,
 		loaded,

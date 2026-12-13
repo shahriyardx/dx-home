@@ -61,7 +61,7 @@ await item.get() / item.set(v) / item.watch(cb)            // anywhere else
 
 | Area | Lifetime | Holds |
 | --- | --- | --- |
-| `local` | this profile | `dx-newtab-settings`, `dx-background` (`daily` or a collection id), `dx-background-custom`, `dx-seed-sampled`, `dx-main-layout`, `dx-right-panel-section`, `dx-weather` |
+| `local` | this profile | `dx-newtab-settings`, `dx-background` (a collection id, default the first, or `daily`), `dx-background-custom`, `dx-seed-sampled`, `dx-main-layout`, `dx-right-panel-section`, `dx-weather` |
 | `sync` | across devices, **8KB per item** | `dx-tasks` |
 | `session` | until the worker dies | `dx-open-tabs` |
 | Dexie | this profile, unbounded | `bookmarks`, `folders`, `recenttabs`, `readinglist` |
