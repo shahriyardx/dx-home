@@ -11,6 +11,13 @@
   dot. The rescan button is gone; the list updates by itself.
 - **Dev servers** are off by default. Turn them on in settings, which asks for
   localhost access.
+- **Reading list** on the new tab is off by default. Turn it on in settings.
+
+### Fixed
+
+- Task rows no longer jump when you hover them.
+- A page with a long address no longer stretches its card in Recent tabs or
+  the reading list.
 
 ## 0.5.0 — 2026-12-06
 
