@@ -61,7 +61,7 @@ await item.get() / item.set(v) / item.watch(cb)            // anywhere else
 
 | Area | Lifetime | Holds |
 | --- | --- | --- |
-| `local` | this profile | `dx-newtab-settings`, `dx-background` (a collection id, default the first, or `daily`), `dx-background-custom`, `dx-seed-sampled`, `dx-main-layout`, `dx-right-panel-section`, `dx-weather` |
+| `local` | this profile | `dx-newtab-settings`, `dx-background` (a collection id, default the first), `dx-background-custom`, `dx-seed-sampled`, `dx-main-layout`, `dx-right-panel-section`, `dx-sidepanel-tab`, `dx-weather` |
 | `sync` | across devices, **8KB per item** | `dx-tasks` |
 | `session` | until the worker dies | `dx-open-tabs` |
 | Dexie | this profile, unbounded | `bookmarks`, `folders`, `recenttabs`, `readinglist` |
@@ -124,12 +124,11 @@ in this category.
     A new photo works only after it is pushed. Never rename or delete a
     published file: installed versions still point at it. Picked photos are
     kept in the Cache API (`dx-wallpapers`), not the HTTP cache, and the new
-    tab prunes all but the current one and tomorrow's daily photo.
-11. **Wallpaper of the day is Picsum**, random Unsplash photos, CORS `*`, no
-    key: `picsum.photos/seed/dx-<local date>/2560/1440`. Same seed, same photo
-    at any size. The photographer comes from the `Picsum-Id` header plus
-    `/id/<id>/info`. It has no precomputed seed, so `use-seed.ts` samples it
-    once and remembers the result in `dx-seed-sampled`.
+    tab prunes all but the current one.
+11. **There is no photo of the day.** 0.5.0 had one from Picsum (random
+    Unsplash photos). Most were poor wallpapers and users uninstalled, so it
+    was removed. A stored `dx-background` of `daily` now reads as the first
+    collection wallpaper. Do not bring back a random photo source.
 
 ---
 

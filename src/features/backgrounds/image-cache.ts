@@ -23,7 +23,7 @@ export async function cachedImage(url: string) {
 	return URL.createObjectURL(await res.blob())
 }
 
-/** Deletes every kept photo except these. A photo is 0.1–2MB; a year of daily ones adds up. */
+/** Deletes every kept photo except these. A photo is 0.1–2MB, and they add up. */
 export async function keepOnly(urls: string[]) {
 	const cache = await caches.open(CACHE)
 	for (const req of await cache.keys())

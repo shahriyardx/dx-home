@@ -4,8 +4,8 @@ import { DEFAULT_SEED, type Seed, seedFromImage } from "./seed"
 import { useBackground } from "./use-background"
 
 /**
- * The last sampled image and its seed. The daily photo and your own image
- * have no precomputed seed; without this, every new tab would open on the
+ * The last sampled image and its seed. Your own image has no precomputed
+ * seed; without this, every new tab would open on the
  * default hue and shift once the photo had been sampled.
  */
 const sampled = defineStorageItem<{ src: string; seed: Seed } | null>(

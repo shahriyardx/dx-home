@@ -75,32 +75,5 @@ export const COLLECTION: Wallpaper[] = [
 
 export const fullUrl = (w: Wallpaper) => `${BASE}${w.file}`
 export const thumbUrl = (w: Wallpaper) => `${BASE}thumbs/${w.id}.jpg`
-const PICSUM = "https://picsum.photos/seed/"
-
-/** YYYY-MM-DD by the local calendar (toISOString would give the UTC day). */
-const localDate = (d: Date) =>
-	`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
-
-/**
- * Wallpaper of the day: a random Unsplash photo from Picsum (CORS `*`, no
- * key, no host permission). The local date is the seed, so the photo stays
- * the same all day, changes at midnight, and is the same at every size.
- */
-export const dailyPhotoUrl = (date = new Date(), width = 2560, height = 1440) =>
-	`${PICSUM}dx-${localDate(date)}/${width}/${height}`
-
-/**
- * Who took the daily photo. Picsum names the photo it picked in a
- * `Picsum-Id` header; its info has the Unsplash author.
- */
-export async function dailyPhotographer(date = new Date()) {
-	const res = await fetch(dailyPhotoUrl(date, 800, 450))
-	const id = res.headers.get("picsum-id")
-	if (!id) return undefined
-	const info = await (await fetch(`https://picsum.photos/id/${id}/info`)).json()
-	return typeof info?.author === "string" ? (info.author as string) : undefined
-}
-
 /** Photos kept in the Cache API (see image-cache.ts). */
-export const isCachedUrl = (url: string) =>
-	url.startsWith(BASE) || url.startsWith(PICSUM)
+export const isCachedUrl = (url: string) => url.startsWith(BASE)
