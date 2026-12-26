@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.2 — 2026-12-26
+
+### New
+
+- **Right-click menu** on the new tab: change wallpaper, next wallpaper, add
+  a bookmark, add a task, settings. Shift + right-click still gives the
+  browser's menu.
+
+### Removed
+
+- **Photo of the day**. The random photos were often poor wallpapers. If you
+  had it on, you now see the first wallpaper of the collection.
+
 ## 0.5.1 — 2026-12-13
 
 ### Changed
