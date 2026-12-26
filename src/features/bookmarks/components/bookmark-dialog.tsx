@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { type ReactElement, useId, useState } from "react"
+import { type ReactElement, useEffect, useId, useState } from "react"
 import { useForm } from "react-hook-form"
 import { bookmarkSchema, type BookmarkType } from "@/features/bookmarks/schema"
 import { useBookmarks } from "@/features/bookmarks/use-bookmarks"
@@ -15,11 +15,21 @@ import BookmarkForm from "./bookmark-form"
 
 const EMPTY = { label: "", url: "https://" }
 
+const ADD = "dx-add-bookmark"
+/** Opens the Add bookmark dialog from anywhere on the page. */
+export const requestAddBookmark = () => window.dispatchEvent(new Event(ADD))
+
 /** `children` becomes the trigger, so it must be a single element. */
 export function BookmarkDialog({ children }: { children: ReactElement }) {
 	const [open, setOpen] = useState(false)
 	const formId = useId()
 	const { addBookmark } = useBookmarks()
+
+	useEffect(() => {
+		const show = () => setOpen(true)
+		window.addEventListener(ADD, show)
+		return () => window.removeEventListener(ADD, show)
+	}, [])
 
 	const form = useForm<BookmarkType>({
 		resolver: zodResolver(bookmarkSchema),

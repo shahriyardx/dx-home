@@ -17,10 +17,15 @@ import { DateChip, RepeatChip, TimeChip } from "./deadline-picker"
 const inPopover = (target: EventTarget | null) =>
 	target instanceof Element && !!target.closest('[role="dialog"]')
 
-/** Set by another view before it switches here, so the box opens on arrival. */
+/**
+ * Opens the box. If it is on screen it opens now; if not (the calendar is
+ * showing), the flag makes it open as soon as it mounts.
+ */
 let composeOnMount = false
+const COMPOSE = "dx-compose-task"
 export const requestCompose = () => {
 	composeOnMount = true
+	window.dispatchEvent(new Event(COMPOSE))
 }
 
 /**
@@ -51,9 +56,13 @@ export function QuickAdd() {
 	useShortcut("n", compose)
 	// biome-ignore lint/correctness/useExhaustiveDependencies: mount only.
 	useEffect(() => {
-		if (!composeOnMount) return
-		composeOnMount = false
-		compose()
+		const onRequest = () => {
+			composeOnMount = false
+			compose()
+		}
+		if (composeOnMount) onRequest()
+		window.addEventListener(COMPOSE, onRequest)
+		return () => window.removeEventListener(COMPOSE, onRequest)
 	}, [])
 
 	const close = () => {

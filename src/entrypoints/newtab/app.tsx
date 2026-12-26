@@ -9,6 +9,7 @@ import { useIsMobile } from "@/shared/hooks/use-is-mobile"
 import { cssUrl } from "@/shared/lib/utils"
 import { defineStorageItem, useStorageItem } from "@/shared/storage"
 import LeftPanel from "@/entrypoints/newtab/components/left-panel"
+import { PageMenu } from "@/entrypoints/newtab/components/page-menu"
 import RightPanel from "@/entrypoints/newtab/components/right-panel"
 import {
 	ResizableHandle,
@@ -61,15 +62,23 @@ const Layout = () => {
 
 	if (isMobile) {
 		return (
-			<div className="min-h-screen bg-cover bg-center" style={bgStyle}>
+			<PageMenu
+				tasks={false}
+				className="min-h-screen bg-cover bg-center"
+				style={bgStyle}
+			>
 				<LeftPanel fullWidth />
 				{credit}
-			</div>
+			</PageMenu>
 		)
 	}
 
 	return (
-		<div className="min-h-screen bg-cover bg-center" style={bgStyle}>
+		<PageMenu
+			tasks={settings.showRightPanel}
+			className="min-h-screen bg-cover bg-center"
+			style={bgStyle}
+		>
 			{/* defaultSize is only read on mount, and chrome.storage reads are
 			    async — mounting before it resolves would snap the panels from the
 			    default to the saved size. */}
@@ -105,7 +114,7 @@ const Layout = () => {
 				</ResizablePanelGroup>
 			)}
 			{credit}
-		</div>
+		</PageMenu>
 	)
 }
 

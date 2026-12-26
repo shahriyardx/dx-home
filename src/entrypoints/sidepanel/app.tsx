@@ -1,20 +1,20 @@
 import { BookmarkPlus, Image, Settings } from "lucide-react"
-import { useState } from "react"
 import { BackgroundGrid, useSeed } from "@/features/backgrounds"
 import { ReadingListView } from "@/features/reading-list"
 import { SettingsView } from "@/features/settings"
+import { type SidePanelTab, sidePanelTab } from "@/shared/lib/side-panel"
+import { useStorageItem } from "@/shared/storage"
 import { SegmentedTabs } from "@/shared/ui/tabs"
-
-type Tab = "backgrounds" | "saved" | "settings"
 
 const TABS = [
 	{ value: "backgrounds", label: "Wallpaper", icon: <Image /> },
 	{ value: "saved", label: "Saved", icon: <BookmarkPlus /> },
 	{ value: "settings", label: "Settings", icon: <Settings /> },
-] satisfies { value: Tab; label: string; icon: React.ReactNode }[]
+] satisfies { value: SidePanelTab; label: string; icon: React.ReactNode }[]
 
 const App = () => {
-	const [tab, setTab] = useState<Tab>("backgrounds")
+	// Stored, so the new tab's right-click menu can open the panel on a tab.
+	const { value: tab, setValue: setTab } = useStorageItem(sidePanelTab)
 	useSeed()
 
 	return (
